@@ -151,6 +151,10 @@ const val TYPE_FEISHU_APP = 13
 const val TYPE_URL_SCHEME = 14
 const val TYPE_SOCKET = 15
 
+/** Only SMS and ServerChan are exposed by this build. */
+fun isSupportedSenderType(type: Int): Boolean =
+    type == TYPE_SERVERCHAN || type == TYPE_SMS
+
 //前台服务
 const val FRONT_NOTIFY_ID = 0x1010
 const val FRONT_CHANNEL_ID = "cn.ppps.forwarder"

@@ -4,6 +4,7 @@ import androidx.annotation.WorkerThread
 import androidx.sqlite.db.SimpleSQLiteQuery
 import cn.ppps.forwarder.database.dao.SenderDao
 import cn.ppps.forwarder.database.entity.Sender
+import cn.ppps.forwarder.utils.isSupportedSenderType
 import io.reactivex.Single
 import kotlinx.coroutines.flow.Flow
 
@@ -38,10 +39,10 @@ class SenderRepository(private val senderDao: SenderDao) {
 
     fun getAllNonCache(): List<Sender> {
         val query = SimpleSQLiteQuery("SELECT * FROM Sender ORDER BY id ASC")
-        return senderDao.getAllRaw(query)
+        return senderDao.getAllRaw(query).filter { isSupportedSenderType(it.type) }
     }
 
-    fun getAll(): Single<List<Sender>> = senderDao.getAll()
+    fun getAll(): Single<List<Sender>> = senderDao.getAll().map { list -> list.filter { isSupportedSenderType(it.type) } }
 
     val count: Flow<Long> = senderDao.getOnCount()
 

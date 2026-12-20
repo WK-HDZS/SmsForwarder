@@ -42,6 +42,8 @@ import cn.ppps.forwarder.utils.STATUS_OFF
 import cn.ppps.forwarder.utils.STATUS_ON
 import cn.ppps.forwarder.utils.TASK_ACTION_NOTIFICATION
 import cn.ppps.forwarder.utils.TaskWorker
+import cn.ppps.forwarder.utils.TYPE_SERVERCHAN
+import cn.ppps.forwarder.utils.TYPE_SMS
 import cn.ppps.forwarder.utils.XToastUtils
 import cn.ppps.forwarder.workers.ActionWorker
 import com.xuexiang.xaop.annotation.SingleClick
@@ -134,7 +136,7 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
             Log.d(TAG, settingVo.senderList.toString())
             settingVo.senderList.forEach {
                 senderId = it.id
-                senderListSelected.add(it)
+                if (it.type == TYPE_SERVERCHAN || it.type == TYPE_SMS) senderListSelected.add(it)
             }
 
             checkSenderLogicShow()
@@ -283,7 +285,7 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
                     }
                     senderListAll.forEach {
                         if (senderId == it.id) {
-                            senderListSelected.add(it)
+                            if (it.type == TYPE_SERVERCHAN || it.type == TYPE_SMS) senderListSelected.add(it)
                         }
                     }
 

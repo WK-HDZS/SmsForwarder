@@ -225,8 +225,8 @@ class HttpServerUtils private constructor() {
                 //发送通道
                 Core.sender.deleteAll()
                 if (!cloneInfo.senderList.isNullOrEmpty()) {
-                    for (sender in cloneInfo.senderList!!) {
-                        Core.sender.insert(sender)
+                    for (sender in cloneInfo.senderList!!.filter { isSupportedSenderType(it.type) }) {
+                        if (isSupportedSenderType(sender.type)) Core.sender.insert(sender)
                     }
                 }
                 //转发规则

@@ -31,6 +31,8 @@ import cn.ppps.forwarder.utils.KEY_EVENT_DATA_ACTION
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.TASK_ACTION_SENDER
 import cn.ppps.forwarder.utils.TaskWorker
+import cn.ppps.forwarder.utils.TYPE_SERVERCHAN
+import cn.ppps.forwarder.utils.TYPE_SMS
 import cn.ppps.forwarder.utils.XToastUtils
 import cn.ppps.forwarder.workers.ActionWorker
 import com.xuexiang.xaop.annotation.SingleClick
@@ -111,7 +113,7 @@ class SenderFragment : BaseFragment<FragmentTasksActionSenderBinding?>(), View.O
             Log.d(TAG, settingVo.senderList.toString())
             settingVo.senderList.forEach {
                 senderId = it.id
-                senderListSelected.add(it)
+                if (it.type == TYPE_SERVERCHAN || it.type == TYPE_SMS) senderListSelected.add(it)
             }
             Log.d(TAG, "initViews settingVo:$settingVo")
         }
@@ -195,7 +197,7 @@ class SenderFragment : BaseFragment<FragmentTasksActionSenderBinding?>(), View.O
                     }
                     senderListAll.forEach {
                         if (senderId == it.id) {
-                            senderListSelected.add(it)
+                            if (it.type == TYPE_SERVERCHAN || it.type == TYPE_SMS) senderListSelected.add(it)
                         }
                     }
                     senderRecyclerAdapter.notifyDataSetChanged()

@@ -99,6 +99,10 @@ class SendWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 val msg = Msg(0, msgInfo.type, msgInfo.from, msgInfo.content, msgInfo.simSlot, msgInfo.simInfo, msgInfo.subId, msgInfo.callType)
                 val msgId = Core.msg.insert(msg)
                 for (rule in ruleListMatched) {
+                    if (rule.senderList.isEmpty()) {
+                        Log.w(TAG, "Skip rule ${rule.id}: no supported sender configured")
+                        continue
+                    }
                     val sender = rule.senderList[0]
                     if (isSilentPeriod) {
                         val log = Logs(0, msgInfo.type, msgId, rule.id, sender.id, 0, ResUtils.getString(R.string.silent_time_period))

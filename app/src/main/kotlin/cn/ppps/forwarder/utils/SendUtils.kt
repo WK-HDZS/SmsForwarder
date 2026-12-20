@@ -73,13 +73,20 @@ object SendUtils {
         val msgInfo = MsgInfo(item.msg.type, item.msg.from, item.msg.content, item.msg.time, item.msg.simInfo, item.msg.simSlot, item.msg.subId)
         Log.d(TAG, "msgInfo = $msgInfo")
 
-        var senderIndex = 0
+        var senderIndex = -1
         for (sender in item.rule.senderList) {
             if (item.logs.senderId == sender.id) {
                 Log.d(TAG, "sender = $sender")
                 senderIndex = item.rule.senderList.indexOf(sender)
                 break
             }
+        }
+
+        if (senderIndex < 0 || senderIndex >= item.rule.senderList.size ||
+            !isSupportedSenderType(item.rule.senderList[senderIndex].type)
+        ) {
+            Log.w(TAG, "Skip retry: original sender ${item.logs.senderId} is unavailable or unsupported")
+            return
         }
 
         val rule = item.rule
@@ -91,7 +98,16 @@ object SendUtils {
     @SuppressLint("SimpleDateFormat")
     fun sendMsgSender(msgInfo: MsgInfo, rule: Rule, senderIndex: Int = 0, logId: Long = 0L, msgId: Long = 0L) {
         try {
+            if (senderIndex !in rule.senderList.indices) {
+                updateLogs(logId, 0, getString(R.string.unknown_sender))
+                return
+            }
             val sender = rule.senderList[senderIndex]
+            if (!isSupportedSenderType(sender.type)) {
+                Log.w(TAG, "Unsupported sender type blocked: ${sender.type}")
+                updateLogs(logId, 0, getString(R.string.unknown_sender))
+                return
+            }
             if (sender.status != 1) {
                 Log.d(TAG, "sender = $sender is disabled")
                 updateLogs(logId, 0, getString(R.string.sender_disabled))

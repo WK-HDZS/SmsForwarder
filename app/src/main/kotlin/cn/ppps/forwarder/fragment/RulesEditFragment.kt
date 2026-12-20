@@ -68,6 +68,8 @@ import cn.ppps.forwarder.utils.SP_RULE_TEST_FROM
 import cn.ppps.forwarder.utils.SP_RULE_TEST_SIM_SLOT
 import cn.ppps.forwarder.utils.SP_RULE_TEST_TITLE
 import cn.ppps.forwarder.utils.STATUS_OFF
+import cn.ppps.forwarder.utils.TYPE_SERVERCHAN
+import cn.ppps.forwarder.utils.TYPE_SMS
 import cn.ppps.forwarder.utils.STATUS_ON
 import cn.ppps.forwarder.utils.SendUtils
 import cn.ppps.forwarder.utils.SettingUtils
@@ -394,7 +396,7 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
                     }
                     senderListAll.forEach {
                         if (senderId == it.id) {
-                            senderListSelected.add(it)
+                            if (it.type == TYPE_SERVERCHAN || it.type == TYPE_SMS) senderListSelected.add(it)
                         }
                     }
 
@@ -545,7 +547,7 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
                 Log.d(TAG, rule.senderList.toString())
                 rule.senderList.forEach {
                     senderId = it.id
-                    senderListSelected.add(it)
+                    if (it.type == TYPE_SERVERCHAN || it.type == TYPE_SMS) senderListSelected.add(it)
                     Log.d(TAG, it.toString())
                 }
 
