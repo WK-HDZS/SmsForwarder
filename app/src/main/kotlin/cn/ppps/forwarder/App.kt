@@ -210,16 +210,19 @@ class App : Application(), Configuration.Provider by Core {
         Core.init(this)
         // 配置文件初始化
         SharedPreference.init(applicationContext)
-        SettingUtils.purgeRemovedEnhancementSettings()
         // 服务端安全默认值迁移，必须早于任何服务端配置读取
         SecurityDefaults.migrate()
         // X系列基础库初始化
         XBasicLibInit.init(this)
+        // 资源框架就绪后再清理已删除增强功能留下的旧偏好键
+        SettingUtils.purgeRemovedEnhancementSettings()
         // 初始化日志打印
         isDebug = SettingUtils.enableDebugMode
         Log.init(applicationContext)
         // 转发历史工具类初始化
         HistoryUtils.init(applicationContext)
+        // 重复消息过滤/短信指令已移除：清除旧的 MD5 消息指纹历史文件内容
+        HistoryUtils.clearPreference()
         // 版本更新初始化
         XUpdateInit.init(this)
         // 运营统计数据

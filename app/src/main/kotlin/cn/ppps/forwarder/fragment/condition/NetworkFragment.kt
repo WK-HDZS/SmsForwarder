@@ -126,16 +126,19 @@ class NetworkFragment : BaseFragment<FragmentTasksConditionNetworkBinding?>(), V
     //检查设置
     private fun requestWifiSsidPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
-        XXPermissions.with(this)
+        val request = XXPermissions.with(this)
             .permission(PermissionLists.getAccessFineLocationPermission())
             .permission(PermissionLists.getAccessCoarseLocationPermission())
-            .request(object : OnPermissionCallback {
-                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                    if (deniedList.isNotEmpty()) {
-                        XToastUtils.warning(R.string.wifi_ssid_location_permission_tips)
-                    }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            request.permission(PermissionLists.getAccessBackgroundLocationPermission())
+        }
+        request.request(object : OnPermissionCallback {
+            override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
+                if (deniedList.isNotEmpty()) {
+                    XToastUtils.warning(R.string.wifi_ssid_location_permission_tips)
                 }
-            })
+            }
+        })
     }
 
     private fun checkSetting(updateView: Boolean = false): NetworkSetting {
