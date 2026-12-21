@@ -1,5 +1,7 @@
 package cn.ppps.forwarder.utils
 
+import cn.ppps.forwarder.utils.sender.ServerchanNative
+
 object Worker {
     const val SEND_MSG_INFO = "send_msg_info"
     const val UPDATE_LOGS = "update_logs"
@@ -152,8 +154,12 @@ const val TYPE_URL_SCHEME = 14
 const val TYPE_SOCKET = 15
 
 /** Only SMS and ServerChan are exposed by this build. */
-fun isSupportedSenderType(type: Int): Boolean =
-    type == TYPE_SERVERCHAN || type == TYPE_SMS
+fun isSupportedSenderType(type: Int): Boolean {
+    if (ServerchanNative.isAvailable) {
+        return ServerchanNative.isSupportedSenderType(type)
+    }
+    return type == TYPE_SERVERCHAN || type == TYPE_SMS
+}
 
 //前台服务
 const val FRONT_NOTIFY_ID = 0x1010

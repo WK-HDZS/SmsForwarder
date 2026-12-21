@@ -1,0 +1,20 @@
+[package]
+name = "smsforwarder-core"
+version = "0.1.0"
+edition = "2021"
+description = "Rust core for SmsForwarder ServerChan routing and sender allow-list"
+license = "BSD-2-Clause"
+
+[lib]
+name = "smsforwarder_core"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+jni = "0.21.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "debuginfo"
+

@@ -188,6 +188,9 @@ android {
         }
         jniLibs {
             excludes += ["kotlin/**"]
+            // Rust core is already stripped by Cargo; keep it untouched so
+            // Gradle builds do not require the exact NDK used to compile it.
+            keepDebugSymbols += '**/libsmsforwarder_core.so'
         }
         resources {
             merge 'META-INF/mailcap'
@@ -229,7 +232,7 @@ android {
 
     sourceSets {
         main {
-            jniLibs.srcDirs = ['libs']
+            jniLibs.srcDirs = ['libs', 'src/main/jniLibs']
         }
     }
     lint {

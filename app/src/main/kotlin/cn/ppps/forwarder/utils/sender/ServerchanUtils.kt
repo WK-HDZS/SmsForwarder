@@ -22,6 +22,11 @@ class ServerchanUtils {
 
         @Throws(IllegalArgumentException::class)
         fun buildRequestUrl(rawSendKey: String): String {
+            // Rust core owns the routing rules on Android; the Kotlin code
+            // below is the fallback when the native library cannot be loaded.
+            if (ServerchanNative.isAvailable) {
+                return ServerchanNative.buildRequestUrl(rawSendKey)
+            }
             val sendKey = rawSendKey.trim()
             if (sendKey.isEmpty()) {
                 throw IllegalArgumentException("ServerChan SendKey cannot be empty")
@@ -45,6 +50,9 @@ class ServerchanUtils {
         }
 
         internal fun redactRequestUrl(requestUrl: String): String {
+            if (ServerchanNative.isAvailable) {
+                return ServerchanNative.redactRequestUrl(requestUrl)
+            }
             val lastSlash = requestUrl.lastIndexOf('/')
             if (lastSlash < 0) return "***"
             val suffix = if (requestUrl.endsWith(".send")) ".send" else ""
