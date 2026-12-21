@@ -62,8 +62,6 @@ import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
 import cn.ppps.forwarder.widget.GuideTipsDialog
 import cn.ppps.forwarder.workers.LoadAppListWorker
-import com.hjq.language.LocaleContract
-import com.hjq.language.MultiLanguages
 import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
@@ -178,8 +176,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         batterySetting(binding!!.layoutBatterySetting, binding!!.sbBatterySetting)
         //不在最近任务列表中显示
         switchExcludeFromRecents(binding!!.layoutExcludeFromRecents, binding!!.sbExcludeFromRecents)
-        //Cactus增强保活措施
-        switchEnableCactus(binding!!.sbEnableCactus, binding!!.scbPlaySilenceMusic, binding!!.scbOnePixelActivity, binding!!.layoutMusicInterval, binding!!.xsbMusicInterval)
         //接口请求失败重试时间间隔
         editRetryDelayTime(binding!!.xsbRetryTimes, binding!!.xsbDelayTime, binding!!.xsbTimeout)
 
@@ -211,8 +207,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         switchDirectlyToTask(binding!!.sbDirectlyToTask)
         //调试模式
         switchDebugMode(binding!!.sbDebugMode)
-        //多语言设置
-        switchLanguage(binding!!.rgMainLanguages)
 
         initViewsFinished = true
     }
@@ -933,47 +927,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         }
     }
 
-    //Cactus增强保活措施
-    @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private fun switchEnableCactus(sbEnableCactus: SwitchButton, scbPlaySilenceMusic: SmoothCheckBox, scbOnePixelActivity: SmoothCheckBox, layoutMusicInterval: LinearLayout, xsbMusicInterval: XSeekBar) {
-        val layoutCactusOptional: LinearLayout = binding!!.layoutCactusOptional
-        val isEnable: Boolean = SettingUtils.enableCactus
-        sbEnableCactus.isChecked = isEnable
-        layoutCactusOptional.visibility = if (isEnable) View.VISIBLE else View.GONE
-        layoutMusicInterval.visibility = if (isEnable && SettingUtils.enablePlaySilenceMusic) View.VISIBLE else View.GONE
-
-        sbEnableCactus.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            layoutCactusOptional.visibility = if (isChecked) View.VISIBLE else View.GONE
-            layoutMusicInterval.visibility = if (isChecked && SettingUtils.enablePlaySilenceMusic) View.VISIBLE else View.GONE
-            SettingUtils.enableCactus = isChecked
-            XToastUtils.warning(getString(R.string.need_to_restart))
-        }
-
-        scbPlaySilenceMusic.isChecked = SettingUtils.enablePlaySilenceMusic
-        scbPlaySilenceMusic.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.enablePlaySilenceMusic = isChecked
-            layoutMusicInterval.visibility = if (isChecked) View.VISIBLE else View.GONE
-            XToastUtils.warning(getString(R.string.need_to_restart))
-        }
-
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-            binding!!.layoutOnePixelActivity.visibility = View.VISIBLE
-        }
-        scbOnePixelActivity.isChecked = SettingUtils.enableOnePixelActivity
-        scbOnePixelActivity.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.enableOnePixelActivity = isChecked
-            XToastUtils.warning(getString(R.string.need_to_restart))
-        }
-
-        xsbMusicInterval.setDefaultValue(SettingUtils.musicInterval)
-        xsbMusicInterval.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue != SettingUtils.musicInterval) {
-                SettingUtils.musicInterval = newValue
-                XToastUtils.warning(getString(R.string.need_to_restart))
-            }
-        }
-    }
-
     //接口请求失败重试时间间隔
     private fun editRetryDelayTime(xsbRetryTimes: XSeekBar, xsbDelayTime: XSeekBar, xsbTimeout: XSeekBar) {
         xsbRetryTimes.setDefaultValue(SettingUtils.requestRetryTimes)
@@ -1150,69 +1103,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         switchDebugMode.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
             SettingUtils.enableDebugMode = isChecked
             App.isDebug = isChecked
-        }
-    }
-
-    //多语言设置
-    private fun switchLanguage(rgMainLanguages: RadioGroup) {
-        val context = App.context
-        rgMainLanguages.check(
-            if (MultiLanguages.isSystemLanguage(context)) {
-                R.id.rb_main_language_auto
-            } else {
-                when (MultiLanguages.getAppLanguage(context)) {
-                    LocaleContract.getSimplifiedChineseLocale() -> R.id.rb_main_language_cn
-                    LocaleContract.getTraditionalChineseLocale() -> R.id.rb_main_language_tw
-                    LocaleContract.getEnglishLocale() -> R.id.rb_main_language_en
-                    else -> R.id.rb_main_language_auto
-                }
-            }
-        )
-
-        rgMainLanguages.setOnCheckedChangeListener { _, checkedId ->
-            val oldLang = MultiLanguages.getAppLanguage(context)
-            var newLang = MultiLanguages.getSystemLanguage(context)
-            //SettingUtils.isFlowSystemLanguage = false
-            when (checkedId) {
-                R.id.rb_main_language_auto -> {
-                    // 只为了触发onAppLocaleChange
-                    MultiLanguages.setAppLanguage(context, newLang)
-                    // SettingUtils.isFlowSystemLanguage = true
-                    // 跟随系统
-                    MultiLanguages.clearAppLanguage(context)
-                }
-
-                R.id.rb_main_language_cn -> {
-                    // 简体中文
-                    newLang = LocaleContract.getSimplifiedChineseLocale()
-                    MultiLanguages.setAppLanguage(context, newLang)
-                }
-
-                R.id.rb_main_language_tw -> {
-                    // 繁体中文
-                    newLang = LocaleContract.getTraditionalChineseLocale()
-                    MultiLanguages.setAppLanguage(context, newLang)
-                }
-
-                R.id.rb_main_language_en -> {
-                    // 英语
-                    newLang = LocaleContract.getEnglishLocale()
-                    MultiLanguages.setAppLanguage(context, newLang)
-                }
-            }
-
-            // 重启应用
-            Log.d(TAG, "oldLang: $oldLang, newLang: $newLang")
-            if (oldLang.toString() != newLang.toString()) {
-                //CommonUtils.switchLanguage(oldLang, newLang)
-                XToastUtils.toast(R.string.multi_languages_toast)
-                //切换语种后重启APP
-                Thread.sleep(200)
-                val intent = Intent(App.context, MainActivity::class.java)
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                startActivity(intent)
-                requireActivity().finish()
-            }
         }
     }
 

@@ -337,23 +337,6 @@
 
             </LinearLayout>
 
-            <LinearLayout style="@style/BarTitleStyle">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/extra_function"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="@string/extra_function_tips"
-                    android:textSize="@dimen/text_size_mini"
-                    tools:ignore="SmallSp" />
-
-            </LinearLayout>
 
             <LinearLayout
                 style="@style/BarStyle.Switch"
