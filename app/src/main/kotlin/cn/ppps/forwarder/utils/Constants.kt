@@ -1,7 +1,5 @@
 package cn.ppps.forwarder.utils
 
-import cn.ppps.forwarder.utils.sender.ServerchanNative
-
 object Worker {
     const val SEND_MSG_INFO = "send_msg_info"
     const val UPDATE_LOGS = "update_logs"
@@ -51,27 +49,9 @@ const val SP_ENABLE_CALL_TYPE_6 = "enable_call_type_6"
 
 const val SP_ENABLE_APP_NOTIFY = "enable_app_notify"
 const val SP_ENABLE_CANCEL_APP_NOTIFY = "enable_cancel_app_notify"
-const val SP_CANCEL_EXTRA_APP_NOTIFY = "cancel_extra_app_notify_list"
-const val SP_APP_NOTIFY_BLACKLIST = "app_notify_blacklist"
 const val SP_ENABLE_NOT_USER_PRESENT = "enable_not_user_present"
 
-const val SP_ENABLE_SMS_COMMAND = "enable_sms_command"
-const val SP_ENABLE_CLOSE_TO_EARPIECE_TURN_OFF_SCREEN = "enable_close_2_earpiece_turn_off_screen"
-const val SP_SMS_COMMAND_SAFE_PHONE = "sms_command_safe_phone"
-
-const val ENABLE_LOAD_APP_LIST = "enable_load_app_list"
-const val ENABLE_LOAD_USER_APP_LIST = "enable_load_user_app_list"
-const val ENABLE_LOAD_SYSTEM_APP_LIST = "enable_load_system_app_list"
-
-const val SP_DUPLICATE_MESSAGES_LIMITS = "duplicate_messages_limits"
-const val SP_SILENT_PERIOD_START = "silent_period_start"
-const val SP_SILENT_PERIOD_END = "silent_period_end"
-const val SP_ENABLE_SILENT_PERIOD_LOGS = "enable_silent_period_logs"
-
 const val SP_ENABLE_EXCLUDE_FROM_RECENTS = "enable_exclude_from_recents"
-const val SP_ENABLE_PLAY_SILENCE_MUSIC = "enable_play_silence_music"
-const val SP_ENABLE_ONE_PIXEL_ACTIVITY = "enable_one_pixel_activity"
-const val SP_MUSIC_INTERVAL = "music_interval"
 
 const val SP_REQUEST_RETRY_TIMES = "request_retry_times"
 const val SP_REQUEST_DELAY_TIME = "request_delay_time"
@@ -89,23 +69,6 @@ const val SP_SMS_TEMPLATE = "sms_template"
 const val SP_PURE_CLIENT_MODE = "enable_pure_client_mode"
 const val SP_PURE_TASK_MODE = "enable_pure_task_mode"
 const val SP_DEBUG_MODE = "enable_debug_mode"
-
-//const val SP_IS_FLOW_SYSTEM_LANGUAGE = "is_flow_system_language"
-const val SP_LOCATION = "enable_location"
-const val SP_LOCATION_ACCURACY = "location_accuracy"
-const val SP_LOCATION_POWER_REQUIREMENT = "location_power_requirement"
-const val SP_LOCATION_MIN_INTERVAL = "location_min_interval_time"
-const val SP_LOCATION_MIN_DISTANCE = "location_min_distance"
-
-const val SP_BLUETOOTH = "enable_bluetooth"
-const val SP_BLUETOOTH_SCAN_INTERVAL = "bluetooth_scan_interval"
-const val SP_BLUETOOTH_IGNORE_ANONYMOUS = "bluetooth_ignore_anonymous"
-
-const val SP_ENABLE_CACTUS = "enable_cactus"
-const val CACTUS_TIMER = "cactus_timer"
-const val CACTUS_LAST_TIMER = "cactus_last_timer"
-const val CACTUS_DATE = "cactus_date"
-const val CACTUS_END_DATE = "cactus_end_date"
 
 //规则相关
 const val STATUS_ON = 1
@@ -155,9 +118,6 @@ const val TYPE_SOCKET = 15
 
 /** Only SMS and ServerChan are exposed by this build. */
 fun isSupportedSenderType(type: Int): Boolean {
-    if (ServerchanNative.isAvailable) {
-        return ServerchanNative.isSupportedSenderType(type)
-    }
     return type == TYPE_SERVERCHAN || type == TYPE_SMS
 }
 
@@ -244,9 +204,7 @@ const val SP_ENABLE_API_CONTACT_QUERY = "enable_api_contact_query"
 const val SP_ENABLE_API_CONTACT_ADD = "enable_api_contact_add"
 const val SP_ENABLE_API_BATTERY_QUERY = "enable_api_battery_query"
 const val SP_ENABLE_API_WOL = "enable_api_wol"
-const val SP_ENABLE_API_LOCATION = "enable_api_location"
 const val SP_ENABLE_API_CONFIG_QUERY = "enable_api_config_query"
-const val SP_API_LOCATION_CACHE = "api_location_cache"
 const val SP_WOL_HISTORY = "wol_history"
 const val SP_SERVER_ADDRESS = "server_address"
 const val SP_SERVER_HISTORY = "server_history"
@@ -271,8 +229,6 @@ const val KEY_BACK_DESCRIPTION_ACTION = "back_description_action"
 
 //注意：TASK_CONDITION_XXX 枚举值 等于 TASK_CONDITION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_CONDITION，不可改变
 const val TASK_CONDITION_CRON = 1000
-const val TASK_CONDITION_TO_ADDRESS = 1001
-const val TASK_CONDITION_LEAVE_ADDRESS = 1002
 const val TASK_CONDITION_NETWORK = 1003
 const val TASK_CONDITION_SIM = 1004
 const val TASK_CONDITION_BATTERY = 1005
@@ -281,7 +237,6 @@ const val TASK_CONDITION_LOCK_SCREEN = 1007
 const val TASK_CONDITION_SMS = 1008
 const val TASK_CONDITION_CALL = 1009
 const val TASK_CONDITION_APP = 1010
-const val TASK_CONDITION_BLUETOOTH = 1011
 
 //注意：TASK_ACTION_XXX 枚举值 等于 TASK_ACTION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_ACTION，不可改变
 const val TASK_ACTION_SENDSMS = 2000
@@ -313,12 +268,7 @@ const val SP_IPV4 = "ipv4"
 const val SP_IPV6 = "ipv6"
 const val SP_IP_LIST = "ip_list"
 const val SP_SIM_STATE = "sim_state"
-const val SP_LOCATION_INFO_OLD = "location_info_old"
-const val SP_LOCATION_INFO_NEW = "location_info_new"
 const val SP_LOCK_SCREEN_ACTION = "lock_screen_action"
-const val SP_CONNECTED_DEVICE = "connected_device"
-const val SP_DISCOVERED_DEVICES = "discovered_devices"
-const val SP_BLUETOOTH_STATE = "bluetooth_state"
 
 //SIM卡已准备就绪时，延迟5秒（给够搜索信号时间）才执行任务
 const val DELAY_TIME_AFTER_SIM_READY = 5000L

@@ -18,15 +18,12 @@ import cn.ppps.forwarder.core.BaseFragment
 import cn.ppps.forwarder.databinding.FragmentServerBinding
 import cn.ppps.forwarder.service.ForegroundService
 import cn.ppps.forwarder.service.HttpServerService
-import cn.ppps.forwarder.service.LocationService
-import cn.ppps.forwarder.utils.ACTION_RESTART
 import cn.ppps.forwarder.utils.ACTION_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.Base64
 import cn.ppps.forwarder.utils.HTTP_SERVER_PORT
 import cn.ppps.forwarder.utils.HttpServerUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SM4Crypt
-import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
 import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
@@ -296,30 +293,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
             HttpServerUtils.enableApiConfigQuery = isChecked
         }
 
-        binding!!.sbApiLocation.isChecked = HttpServerUtils.enableApiLocation
-        binding!!.sbApiLocation.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked && !SettingUtils.enableLocation) {
-                XToastUtils.error(getString(R.string.api_location_permission_tips))
-                binding!!.sbApiLocation.isChecked = false
-                return@setOnCheckedChangeListener
-            }
-
-            HttpServerUtils.enableApiLocation = isChecked
-            if (ServiceUtils.isServiceRunning("cn.ppps.forwarder.service.HttpServerService")) {
-                Log.d("ServerFragment", "onClick: 重启服务")
-                Intent(appContext, HttpServerService::class.java).also {
-                    appContext?.stopService(it)
-                    Thread.sleep(500)
-                    appContext?.startService(it)
-                }
-                refreshButtonText()
-            }
-            //重启前台服务，启动/停止定位服务
-            val serviceIntent = Intent(requireContext(), LocationService::class.java)
-            serviceIntent.action = ACTION_RESTART
-            requireContext().startService(serviceIntent)
-        }
-
     }
 
     @SingleClick
@@ -336,7 +309,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
                 checkReadSmsPermission()
                 checkCallPermission()
                 checkContactsPermission()
-                checkLocationPermission()
                 Intent(appContext, HttpServerService::class.java).also {
                     if (ServiceUtils.isServiceRunning("cn.ppps.forwarder.service.HttpServerService")) {
                         appContext?.stopService(it)
@@ -635,32 +607,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
     }
 
     //定位权限
-    private fun checkLocationPermission() {
-        XXPermissions.with(this)
-            .permission(PermissionLists.getAccessCoarseLocationPermission())
-            .permission(PermissionLists.getAccessFineLocationPermission())
-            .permission(PermissionLists.getAccessBackgroundLocationPermission())
-            .permission(PermissionLists.getReadPhoneStatePermission())
-            .request(object : OnPermissionCallback {
-                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                    val allGranted = deniedList.isEmpty()
-                    if (!allGranted) {
-                        // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                        val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                        if (doNotAskAgain) {
-                            XToastUtils.error(R.string.toast_denied_never)
-                            XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                        }
-                        // 处理权限请求失败的逻辑
-                        XToastUtils.error(R.string.toast_denied)
-                        HttpServerUtils.enableApiLocation = false
-                        binding!!.sbApiLocation.isChecked = false
-                        return
-                    }
-                }
-            })
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         //取消定时器

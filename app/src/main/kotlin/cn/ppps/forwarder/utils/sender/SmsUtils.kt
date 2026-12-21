@@ -42,11 +42,12 @@ class SmsUtils {
                 return
             }
 
-            val content: String = if (rule != null) {
-                msgInfo.getContentForSend(rule.smsTemplate, rule.regexReplace, rule.title)
-            } else {
-                msgInfo.getContentForSend(SettingUtils.smsTemplate)
-            }
+            val (_, content) = msgInfo.getTitleAndContentForSend(
+                titleTemplate = "",
+                ruleSmsTemplate = if (rule != null) rule.smsTemplate else SettingUtils.smsTemplate,
+                regexReplace = rule?.regexReplace ?: "",
+                ruleTitle = rule?.title ?: ""
+            )
 
             //【注意】判断卡槽配置：0=原进原出、1=卡槽1、2=卡槽2
             val simSlotIndex = if (setting.simSlot == 0) msgInfo.simSlot else setting.simSlot - 1

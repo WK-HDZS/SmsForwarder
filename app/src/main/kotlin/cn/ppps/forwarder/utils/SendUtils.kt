@@ -49,7 +49,6 @@ import com.google.gson.Gson
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.xuexiang.xutil.XUtil
 import com.xuexiang.xutil.resource.ResUtils.getString
-import java.util.Calendar
 
 object SendUtils {
     private const val TAG = "SendUtils"
@@ -113,23 +112,6 @@ object SendUtils {
                 updateLogs(logId, 0, getString(R.string.sender_disabled))
                 senderLogic(0, msgInfo, rule, senderIndex, msgId)
                 return
-            }
-
-            //免打扰(禁用转发)：日期段 与 时间段 为「与」关系，且至少配置一项才生效
-            //未配置星期视为「不限星期」，未配置时段视为「不限时段」，二者都命中才拦截
-            Log.d(TAG, "silentDayOfWeek = ${rule.silentDayOfWeek}, silentPeriodStart = ${rule.silentPeriodStart}, silentPeriodEnd = ${rule.silentPeriodEnd}")
-            val silentDayOfWeek = rule.silentDayOfWeek.split(",").mapNotNull { it.trim().toIntOrNull() }
-            val dayConfigured = silentDayOfWeek.isNotEmpty()
-            val periodConfigured = rule.silentPeriodStart != rule.silentPeriodEnd
-            if (dayConfigured || periodConfigured) {
-                val dayMatched = !dayConfigured || silentDayOfWeek.contains(Calendar.getInstance().get(Calendar.DAY_OF_WEEK))
-                val periodMatched = !periodConfigured || DataProvider.isCurrentTimeInPeriod(rule.silentPeriodStart, rule.silentPeriodEnd)
-                if (dayMatched && periodMatched) {
-                    Log.d(TAG, "免打扰(禁用转发)时间段")
-                    updateLogs(logId, 0, getString(R.string.silent_time_period))
-                    senderLogic(0, msgInfo, rule, senderIndex, msgId)
-                    return
-                }
             }
 
             when (sender.type) {

@@ -282,9 +282,6 @@ class MsgFragment : BaseFragment<FragmentTasksConditionMsgBinding?>(), View.OnCl
     private fun initAppSpinner() {
         if (ruleType != "app") return
 
-        //未开启异步获取已安装App信息开关时，规则编辑不显示已安装APP下拉框
-        if (!SettingUtils.enableLoadUserAppList && !SettingUtils.enableLoadSystemAppList) return
-
         if (App.UserAppList.isEmpty() && App.SystemAppList.isEmpty()) {
             XToastUtils.info(getString(R.string.loading_app_list))
             val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
@@ -293,17 +290,13 @@ class MsgFragment : BaseFragment<FragmentTasksConditionMsgBinding?>(), View.OnCl
         }
 
         appListSpinnerList.clear()
-        if (SettingUtils.enableLoadUserAppList) {
-            for (appInfo in App.UserAppList) {
-                if (TextUtils.isEmpty(appInfo.packageName)) continue
-                appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
-            }
+        for (appInfo in App.UserAppList) {
+            if (TextUtils.isEmpty(appInfo.packageName)) continue
+            appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
         }
-        if (SettingUtils.enableLoadSystemAppList) {
-            for (appInfo in App.SystemAppList) {
-                if (TextUtils.isEmpty(appInfo.packageName)) continue
-                appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
-            }
+        for (appInfo in App.SystemAppList) {
+            if (TextUtils.isEmpty(appInfo.packageName)) continue
+            appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
         }
 
         //列表为空也不显示下拉框

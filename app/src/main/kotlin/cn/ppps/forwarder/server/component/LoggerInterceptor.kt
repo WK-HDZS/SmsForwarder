@@ -42,7 +42,6 @@ class LoggerInterceptor : HandlerInterceptor {
                 || (httpPath.startsWith("/contact/query") && !HttpServerUtils.enableApiContactQuery)
                 || (httpPath.startsWith("/contact/add") && !HttpServerUtils.enableApiContactAdd)
                 || (httpPath.startsWith("/wol/send") && !HttpServerUtils.enableApiWol)
-                || (httpPath.startsWith("/location/query") && !HttpServerUtils.enableApiLocation)
                 || (httpPath.startsWith("/battery/query") && !HttpServerUtils.enableApiBatteryQuery)
                 || (httpPath.startsWith("/config") && !HttpServerUtils.enableApiConfigQuery)
             ) {

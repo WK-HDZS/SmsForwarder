@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
-import cn.ppps.forwarder.App
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.adapter.TaskSettingAdapter
 import cn.ppps.forwarder.adapter.WidgetItemAdapter
@@ -22,7 +21,6 @@ import cn.ppps.forwarder.database.entity.Task
 import cn.ppps.forwarder.databinding.FragmentTasksEditBinding
 import cn.ppps.forwarder.entity.TaskSetting
 import cn.ppps.forwarder.entity.condition.CronSetting
-import cn.ppps.forwarder.service.LocationService
 import cn.ppps.forwarder.utils.*
 import cn.ppps.forwarder.utils.task.CronJobScheduler
 import com.xuexiang.xaop.annotation.SingleClick
@@ -87,20 +85,6 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             R.drawable.auto_task_icon_custom_time,
         ),
         PageInfo(
-            getString(R.string.task_to_address),
-            "cn.ppps.forwarder.fragment.condition.ToAddressFragment",
-            "",
-            CoreAnim.slide,
-            R.drawable.auto_task_icon_to_address,
-        ),
-        PageInfo(
-            getString(R.string.task_leave_address),
-            "cn.ppps.forwarder.fragment.condition.LeaveAddressFragment",
-            "",
-            CoreAnim.slide,
-            R.drawable.auto_task_icon_leave_address,
-        ),
-        PageInfo(
             getString(R.string.task_network),
             "cn.ppps.forwarder.fragment.condition.NetworkFragment",
             "",
@@ -156,14 +140,24 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             CoreAnim.slide,
             R.drawable.auto_task_icon_start_activity
         ),
-        PageInfo(
-            getString(R.string.task_bluetooth),
-            "cn.ppps.forwarder.fragment.condition.BluetoothFragment",
-            "",
-            CoreAnim.slide,
-            R.drawable.auto_task_icon_bluetooth
-        ),
     )
+
+    // 条件 type 是持久化在任务 JSON 中的稳定 ID，不能随 UI 列表增删重新编号。
+    private val TASK_CONDITION_TYPES = listOf(
+        TASK_CONDITION_CRON,
+        TASK_CONDITION_NETWORK,
+        TASK_CONDITION_SIM,
+        TASK_CONDITION_BATTERY,
+        TASK_CONDITION_CHARGE,
+        TASK_CONDITION_LOCK_SCREEN,
+        TASK_CONDITION_SMS,
+        TASK_CONDITION_CALL,
+        TASK_CONDITION_APP,
+    )
+
+    private val TASK_CONDITION_BY_TYPE: Map<Int, PageInfo>
+        get() = TASK_CONDITION_FRAGMENT_LIST.zip(TASK_CONDITION_TYPES)
+            .associate { (pageInfo, type) -> type to pageInfo }
 
     private var TASK_ACTION_FRAGMENT_LIST = listOf(
         PageInfo(
@@ -545,7 +539,7 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             Log.d(TAG, "onItemClick: $widgetInfo")
             //判断点击的是条件还是动作
             if (widgetInfo.classPath.contains(".condition.")) {
-                val typeCondition = pos + KEY_BACK_CODE_CONDITION
+                val typeCondition = TASK_CONDITION_TYPES[pos]
                 //短信广播、通话广播、APP通知 类型条件必须作为触发提交
                 if ((typeCondition == TASK_CONDITION_SMS || typeCondition == TASK_CONDITION_CALL || typeCondition == TASK_CONDITION_APP) && actionsList.isNotEmpty()) {
                     XToastUtils.error(getString(R.string.msg_condition_must_be_trigger))
@@ -556,29 +550,6 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
                     //注意：TASK_CONDITION_XXX 枚举值 等于 TASK_CONDITION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_CONDITION，不可改变
                     if (item.type == typeCondition) {
                         XToastUtils.error(getString(R.string.condition_already_exists))
-                        return
-                    }
-
-                    //必须开启定位服务，才能使用进入地点 或 离开地点 类型条件
-                    if ((typeCondition == TASK_CONDITION_TO_ADDRESS || typeCondition == TASK_CONDITION_LEAVE_ADDRESS) && !App.LocationClient.isStarted()) {
-                        MaterialDialog.Builder(requireContext())
-                            .iconRes(R.drawable.auto_task_icon_location)
-                            .title(R.string.enable_location)
-                            .content(R.string.enable_location_dialog)
-                            .cancelable(false)
-                            .positiveText(R.string.lab_yes)
-                            .negativeText(R.string.lab_no).onPositive { _: MaterialDialog?, _: DialogAction? ->
-                                SettingUtils.enableLocation = true
-                                val serviceIntent = Intent(requireContext(), LocationService::class.java)
-                                serviceIntent.action = ACTION_START
-                                requireContext().startService(serviceIntent)
-                            }.show()
-                        return
-                    }
-
-                    //进入地点 或 离开地点 类型条件互斥
-                    if ((typeCondition == TASK_CONDITION_TO_ADDRESS || typeCondition == TASK_CONDITION_LEAVE_ADDRESS) && (item.type == TASK_CONDITION_TO_ADDRESS || item.type == TASK_CONDITION_LEAVE_ADDRESS)) {
-                        XToastUtils.error(getString(R.string.only_one_location_condition))
                         return
                     }
 
@@ -623,9 +594,7 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             if (resultCode in KEY_BACK_CODE_CONDITION..KEY_BACK_CODE_CONDITION + 999) {
                 setting = extras.getString(KEY_BACK_DATA_CONDITION) ?: return
                 //注意：TASK_CONDITION_XXX 枚举值 等于 TASK_CONDITION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_CONDITION，不可改变
-                val widgetInfoIndex = resultCode - KEY_BACK_CODE_CONDITION
-                if (widgetInfoIndex >= TASK_CONDITION_FRAGMENT_LIST.size) return
-                val widgetInfo = TASK_CONDITION_FRAGMENT_LIST[widgetInfoIndex]
+                val widgetInfo = TASK_CONDITION_BY_TYPE[resultCode] ?: return
                 description = extras.getString(KEY_BACK_DESCRIPTION_CONDITION) ?: widgetInfo.name.toString()
                 val taskSetting = TaskSetting(resultCode, widgetInfo.name, description, setting, requestCode)
                 //requestCode: 等于 conditionsList 的索引加1
@@ -685,10 +654,11 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
         val condition = conditionsList[position]
         Log.d(TAG, "editCondition: $position, $condition")
 
-        val widgetInfoIndex = condition.type - KEY_BACK_CODE_CONDITION
-        //判断是否存在
-        if (widgetInfoIndex < 0 || widgetInfoIndex >= TASK_CONDITION_FRAGMENT_LIST.size) return
-        val widgetInfo = TASK_CONDITION_FRAGMENT_LIST[condition.type - KEY_BACK_CODE_CONDITION]
+        val widgetInfo = TASK_CONDITION_BY_TYPE[condition.type]
+        if (widgetInfo == null) {
+            XToastUtils.error(R.string.condition_unsupported)
+            return
+        }
         @Suppress("UNCHECKED_CAST")
         PageOption.to(Class.forName(widgetInfo.classPath) as Class<XPageFragment>) //跳转的fragment
             .setRequestCode(position + 1) //requestCode: 0 新增 、>0 编辑（conditionsList 的索引加1）

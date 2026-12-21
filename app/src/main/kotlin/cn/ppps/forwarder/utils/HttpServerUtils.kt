@@ -6,7 +6,6 @@ import android.util.Base64
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.core.Core
 import cn.ppps.forwarder.entity.CloneInfo
-import cn.ppps.forwarder.entity.LocationInfo
 import cn.ppps.forwarder.server.model.BaseRequest
 import com.google.gson.Gson
 import com.xuexiang.xutil.resource.ResUtils.getString
@@ -101,12 +100,6 @@ class HttpServerUtils private constructor() {
 
         //是否启用远程查配置
         var enableApiConfigQuery: Boolean by SharedPreference(SP_ENABLE_API_CONFIG_QUERY, false)
-
-        //是否启用远程找手机
-        var enableApiLocation: Boolean by SharedPreference(SP_ENABLE_API_LOCATION, false)
-
-        //远程找手机定位缓存
-        var apiLocationCache: LocationInfo by SharedPreference(SP_API_LOCATION_CACHE, LocationInfo())
 
         //WOL历史记录
         var wolHistory: String by SharedPreference(SP_WOL_HISTORY, "")

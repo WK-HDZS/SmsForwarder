@@ -43,7 +43,6 @@ import cn.ppps.forwarder.utils.CHECK_SIM_SLOT_2
 import cn.ppps.forwarder.utils.CHECK_SIM_SLOT_ALL
 import cn.ppps.forwarder.utils.CHECK_START_WITH
 import cn.ppps.forwarder.utils.CommonUtils
-import cn.ppps.forwarder.utils.DataProvider
 import cn.ppps.forwarder.utils.EVENT_LOAD_APP_LIST
 import cn.ppps.forwarder.utils.EVENT_TOAST_ERROR
 import cn.ppps.forwarder.utils.FILED_CALL_TYPE
@@ -85,8 +84,6 @@ import com.xuexiang.xrouter.utils.TextUtils
 import com.xuexiang.xui.widget.actionbar.TitleBar
 import com.xuexiang.xui.widget.dialog.materialdialog.DialogAction
 import com.xuexiang.xui.widget.dialog.materialdialog.MaterialDialog
-import com.xuexiang.xui.widget.picker.widget.builder.OptionsPickerBuilder
-import com.xuexiang.xui.widget.picker.widget.listener.OnOptionsSelectListener
 import com.xuexiang.xui.widget.spinner.materialspinner.MaterialSpinner
 import com.xuexiang.xutil.XUtil
 import com.xuexiang.xutil.resource.ResUtils.getColors
@@ -95,7 +92,6 @@ import io.reactivex.SingleObserver
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
-import java.util.Calendar
 import java.util.Date
 
 @Page(name = "转发规则·编辑器")
@@ -108,11 +104,6 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
 
     private var callType = 1
     private var callTypeIndex = 0
-
-    //免打扰(禁用转发)时间段
-    private val mTimeOption = DataProvider.timePeriodOption
-    private var silentPeriodStart = 0
-    private var silentPeriodEnd = 0
 
     //所有发送通道下拉框
     private var senderListAll = mutableListOf<Sender>()
@@ -228,12 +219,10 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
     }
 
     override fun initListeners() {
-        binding!!.btnSilentPeriod.setOnClickListener(this)
         binding!!.btnTest.setOnClickListener(this)
         binding!!.btnDel.setOnClickListener(this)
         binding!!.btnSave.setOnClickListener(this)
 
-        binding!!.sbStatus.setOnCheckedChangeListener(this)
         binding!!.sbSmsTemplate.setOnCheckedChangeListener(this)
         binding!!.sbRegexReplace.setOnCheckedChangeListener(this)
 
@@ -295,10 +284,6 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
 
     override fun onCheckedChanged(buttonView: CompoundButton?, isChecked: Boolean) {
         when (buttonView?.id) {
-            R.id.sb_status -> {
-                binding!!.layoutSilentPeriod.visibility = if (isChecked) View.VISIBLE else View.GONE
-            }
-
             R.id.sb_sms_template -> {
                 if (isChecked) {
                     binding!!.layoutSmsTemplate.visibility = View.VISIBLE
@@ -325,20 +310,6 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
     override fun onClick(v: View) {
         try {
             when (v.id) {
-                R.id.btn_silent_period -> {
-                    OptionsPickerBuilder(context, OnOptionsSelectListener { _: View?, options1: Int, options2: Int, _: Int ->
-                        silentPeriodStart = options1
-                        silentPeriodEnd = options2
-                        val txt = mTimeOption[options1] + " ~ " + mTimeOption[options2]
-                        binding!!.tvSilentPeriod.text = txt
-                        XToastUtils.toast(txt)
-                        return@OnOptionsSelectListener false
-                    }).setTitleText(getString(R.string.select_time_period)).setSelectOptions(silentPeriodStart, silentPeriodEnd).build<Any>().also {
-                        it.setNPicker(mTimeOption, mTimeOption)
-                        it.show()
-                    }
-                }
-
                 R.id.btn_test -> {
                     val ruleNew = checkForm()
                     testRule(ruleNew)
@@ -379,9 +350,6 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
     //初始化发送通道下拉框
     @SuppressLint("SetTextI18n", "NotifyDataSetChanged")
     private fun initSenderSpinner() {
-        //免打扰(禁用转发)时间段
-        binding!!.tvSilentPeriod.text = mTimeOption[silentPeriodStart] + " ~ " + mTimeOption[silentPeriodEnd]
-
         //初始化发送通道下拉框
         binding!!.spSender.setOnItemClickListener { _: AdapterView<*>, _: View, position: Int, _: Long ->
             try {
@@ -492,9 +460,6 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
     private fun initAppSpinner() {
         if (ruleType != "app") return
 
-        //未开启异步获取已安装App信息开关时，规则编辑不显示已安装APP下拉框
-        if (!SettingUtils.enableLoadUserAppList && !SettingUtils.enableLoadSystemAppList) return
-
         if (App.UserAppList.isEmpty() && App.SystemAppList.isEmpty()) {
             XToastUtils.info(getString(R.string.loading_app_list))
             val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
@@ -503,17 +468,13 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
         }
 
         appListSpinnerList.clear()
-        if (SettingUtils.enableLoadUserAppList) {
-            for (appInfo in App.UserAppList) {
-                if (TextUtils.isEmpty(appInfo.packageName)) continue
-                appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
-            }
+        for (appInfo in App.UserAppList) {
+            if (TextUtils.isEmpty(appInfo.packageName)) continue
+            appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
         }
-        if (SettingUtils.enableLoadSystemAppList) {
-            for (appInfo in App.SystemAppList) {
-                if (TextUtils.isEmpty(appInfo.packageName)) continue
-                appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
-            }
+        for (appInfo in App.SystemAppList) {
+            if (TextUtils.isEmpty(appInfo.packageName)) continue
+            appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
         }
 
         //列表为空也不显示下拉框
@@ -580,26 +541,8 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
                 binding!!.sbRegexReplace.isChecked = !TextUtils.isEmpty(rule.regexReplace.trim())
                 binding!!.etRegexReplace.setText(rule.regexReplace.trim())
                 binding!!.sbStatus.isChecked = rule.statusChecked
-                silentPeriodStart = rule.silentPeriodStart
-                silentPeriodEnd = rule.silentPeriodEnd
                 //初始化发送通道下拉框
                 initSenderSpinner()
-
-                //绑定免打扰日期
-                val silentPeriodDays = rule.silentDayOfWeek.split(",").filter { it.isNotEmpty() }.map { it.toInt() }
-                if (silentPeriodDays.isNotEmpty()) {
-                    val map = mapOf(
-                        Calendar.SUNDAY to binding!!.sun,
-                        Calendar.MONDAY to binding!!.mon,
-                        Calendar.TUESDAY to binding!!.tue,
-                        Calendar.WEDNESDAY to binding!!.wed,
-                        Calendar.THURSDAY to binding!!.thu,
-                        Calendar.FRIDAY to binding!!.fri,
-                        Calendar.SATURDAY to binding!!.sat,
-                    )
-                    silentPeriodDays.forEach { map[it]?.isChecked = true }
-                }
-
                 binding!!.etTitle.setText(rule.title.trim())
             }
         })
@@ -679,19 +622,6 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
         }
         val status = if (binding!!.sbStatus.isChecked) STATUS_ON else STATUS_OFF
 
-        val map = mapOf(
-            Calendar.SUNDAY to binding!!.sun,
-            Calendar.MONDAY to binding!!.mon,
-            Calendar.TUESDAY to binding!!.tue,
-            Calendar.WEDNESDAY to binding!!.wed,
-            Calendar.THURSDAY to binding!!.thu,
-            Calendar.FRIDAY to binding!!.fri,
-            Calendar.SATURDAY to binding!!.sat,
-        )
-
-        val silentDayOfWeek = map.filter { it.value.isChecked }
-            .toList().map { it.first }.joinToString(",")
-
         val ruleTitle = binding!!.etTitle.text.toString().trim()
         return Rule(
             ruleId,
@@ -707,9 +637,9 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
             Date(),
             senderListSelected,
             senderLogic,
-            silentPeriodStart,
-            silentPeriodEnd,
-            silentDayOfWeek,
+            0,
+            0,
+            "",
             ruleTitle
         )
     }

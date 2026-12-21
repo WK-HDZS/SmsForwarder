@@ -38,7 +38,6 @@ class ConfigController {
             HttpServerUtils.enableApiContactAdd,
             HttpServerUtils.enableApiBatteryQuery,
             HttpServerUtils.enableApiWol,
-            HttpServerUtils.enableApiLocation,
             HttpServerUtils.enableApiConfigQuery,
             HttpServerUtils.safetyMeasures,
             SettingUtils.extraDeviceMark,

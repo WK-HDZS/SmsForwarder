@@ -6,8 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.ActivityCompat
 import androidx.work.CoroutineWorker
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import cn.ppps.forwarder.App
 import cn.ppps.forwarder.R
@@ -28,8 +26,6 @@ import cn.ppps.forwarder.entity.action.TaskActionSetting
 import cn.ppps.forwarder.entity.action.WolSetting
 import cn.ppps.forwarder.server.model.BaseResponse
 import cn.ppps.forwarder.service.HttpServerService
-import cn.ppps.forwarder.service.LocationService
-import cn.ppps.forwarder.utils.ACTION_RESTART
 import cn.ppps.forwarder.utils.Base64
 import cn.ppps.forwarder.utils.CacheUtils
 import cn.ppps.forwarder.utils.EVENT_ALARM_ACTION
@@ -84,7 +80,7 @@ class ActionWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val taskConditionsJson = inputData.getString(TaskWorker.TASK_CONDITIONS)
         val taskActionsJson = inputData.getString(TaskWorker.TASK_ACTIONS)
         val msgInfoJson = inputData.getString(TaskWorker.MSG_INFO)
-        Log.d(TAG, "taskId: $taskId, taskActionsJson: $taskActionsJson, msgInfoJson: $msgInfoJson")
+        Log.d(TAG, "taskId: $taskId, actionsChars: ${taskActionsJson?.length ?: 0}, msgInfoChars: ${msgInfoJson?.length ?: 0}")
         if (taskId == -1L || taskActionsJson.isNullOrEmpty() || msgInfoJson.isNullOrEmpty()) {
             Log.d(TAG, "taskId is -1L or actionSetting is null")
             return Result.failure()
@@ -199,34 +195,11 @@ class ActionWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                         SettingUtils.enableCallType4 = settingsSetting.enableCallType4
                         SettingUtils.enableCallType5 = settingsSetting.enableCallType5
                         SettingUtils.enableCallType6 = settingsSetting.enableCallType6
-                        SettingUtils.enableAppNotify = settingsSetting.enableAppNotify
-                        SettingUtils.enableCancelAppNotify = settingsSetting.enableCancelAppNotify
-                        SettingUtils.enableNotUserPresent = settingsSetting.enableNotUserPresent
-                        SettingUtils.enableLocation = settingsSetting.enableLocation
-                        SettingUtils.locationAccuracy = settingsSetting.locationAccuracy
-                        SettingUtils.locationPowerRequirement = settingsSetting.locationPowerRequirement
-                        SettingUtils.locationMinInterval = settingsSetting.locationMinInterval
-                        SettingUtils.locationMinDistance = settingsSetting.locationMinDistance
-                        SettingUtils.enableSmsCommand = settingsSetting.enableSmsCommand
-                        SettingUtils.smsCommandSafePhone = settingsSetting.smsCommandSafePhone
-                        SettingUtils.enableLoadAppList = settingsSetting.enableLoadAppList
-                        SettingUtils.enableLoadUserAppList = settingsSetting.enableLoadUserAppList
-                        SettingUtils.enableLoadSystemAppList = settingsSetting.enableLoadSystemAppList
-                        SettingUtils.cancelExtraAppNotify = settingsSetting.cancelExtraAppNotify
-                        SettingUtils.duplicateMessagesLimits = settingsSetting.duplicateMessagesLimits
+        SettingUtils.enableAppNotify = settingsSetting.enableAppNotify
+        SettingUtils.enableCancelAppNotify = settingsSetting.enableCancelAppNotify
+        SettingUtils.enableNotUserPresent = settingsSetting.enableNotUserPresent
 
-                        if (settingsSetting.enableLocation) {
-                            val serviceIntent = Intent(App.context, LocationService::class.java)
-                            serviceIntent.action = ACTION_RESTART
-                            App.context.startService(serviceIntent)
-                        }
-
-                        if (settingsSetting.enableLoadAppList) {
-                            val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
-                            WorkManager.getInstance(XUtil.getContext()).enqueue(request)
-                        }
-
-                        successNum++
+        successNum++
                         writeLog(String.format(getString(R.string.successful_execution), settingsSetting.description), "SUCCESS")
                     }
 
@@ -283,7 +256,6 @@ class ActionWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                         HttpServerUtils.enableApiContactQuery = httpServerSetting.enableApiContactQuery
                         HttpServerUtils.enableApiContactAdd = httpServerSetting.enableApiContactAdd
                         HttpServerUtils.enableApiWol = httpServerSetting.enableApiWol
-                        HttpServerUtils.enableApiLocation = httpServerSetting.enableApiLocation
                         HttpServerUtils.enableApiBatteryQuery = httpServerSetting.enableApiBatteryQuery
                         Intent(App.context, HttpServerService::class.java).also {
                             if (httpServerSetting.action == "start") {

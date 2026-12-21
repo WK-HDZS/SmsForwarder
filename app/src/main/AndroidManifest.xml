@@ -15,9 +15,9 @@
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
+    <!-- Wi-Fi 条件需要读取 SSID；Android 8.1+ 将 SSID 视为定位信息。仅按需申请，不再启动定位服务。 -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -72,11 +72,6 @@
     <uses-permission
         android:name="android.permission.REBOOT"
         tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.BLUETOOTH" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
 
@@ -240,19 +235,11 @@
             android:value="640" />
 
         <service
-            android:name=".service.BluetoothScanService"
-            android:enabled="true"
-            android:exported="false" />
-        <service
             android:name=".service.ForegroundService"
             android:enabled="true" />
         <service
             android:name=".service.HttpServerService"
             android:enabled="true" />
-        <service
-            android:name=".service.LocationService"
-            android:enabled="true"
-            android:foregroundServiceType="location" />
         <service
             android:name=".service.NotificationService"
             android:enabled="true"
@@ -269,30 +256,6 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BATTERY_CHANGED" />
-            </intent-filter>
-        </receiver>
-        <receiver
-            android:name=".receiver.BluetoothReceiver"
-            android:exported="true">
-            <intent-filter>
-                <!-- 蓝牙设备发现 -->
-                <action android:name="android.bluetooth.device.action.FOUND" />
-                <!-- 蓝牙扫描完成 -->
-                <action android:name="android.bluetooth.adapter.action.DISCOVERY_FINISHED" />
-                <!-- 蓝牙状态改变 -->
-                <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
-                <!-- 蓝牙扫描模式改变 -->
-                <action android:name="android.bluetooth.adapter.action.SCAN_MODE_CHANGED" />
-                <!-- 本地蓝牙名称改变 -->
-                <action android:name="android.bluetooth.adapter.action.LOCAL_NAME_CHANGED" />
-                <!-- 蓝牙连接状态改变 -->
-                <action android:name="android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED" />
-                <!-- 蓝牙设备配对状态改变 -->
-                <action android:name="android.bluetooth.device.action.BOND_STATE_CHANGED" />
-                <!-- 蓝牙设备连接 -->
-                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
-                <!-- 蓝牙设备断开连接 -->
-                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
             </intent-filter>
         </receiver>
         <receiver

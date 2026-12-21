@@ -6,7 +6,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.Criteria
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -21,52 +20,34 @@ import android.widget.AdapterView
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Observer
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import cn.ppps.forwarder.App
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.activity.MainActivity
-import cn.ppps.forwarder.adapter.spinner.AppListAdapterItem
-import cn.ppps.forwarder.adapter.spinner.AppListSpinnerAdapter
 import cn.ppps.forwarder.core.BaseFragment
 import cn.ppps.forwarder.databinding.FragmentSettingsBinding
 import cn.ppps.forwarder.entity.SimInfo
 import cn.ppps.forwarder.fragment.client.CloneFragment
 import cn.ppps.forwarder.receiver.BootCompletedReceiver
-import cn.ppps.forwarder.service.BluetoothScanService
 import cn.ppps.forwarder.service.ForegroundService
-import cn.ppps.forwarder.service.LocationService
 import cn.ppps.forwarder.service.NotificationService
-import cn.ppps.forwarder.utils.ACTION_RESTART
-import cn.ppps.forwarder.utils.ACTION_START
-import cn.ppps.forwarder.utils.ACTION_STOP
 import cn.ppps.forwarder.utils.ACTION_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.AppUtils.getAppPackageName
-import cn.ppps.forwarder.utils.BluetoothUtils
 import cn.ppps.forwarder.utils.CommonUtils
-import cn.ppps.forwarder.utils.DataProvider
-import cn.ppps.forwarder.utils.EVENT_LOAD_APP_LIST
 import cn.ppps.forwarder.utils.EXTRA_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.KEY_DEFAULT_SELECTION
 import cn.ppps.forwarder.utils.KeepAliveUtils
-import cn.ppps.forwarder.utils.LocationUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.PhoneUtils
-import cn.ppps.forwarder.utils.ProximitySensorScreenHelper
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
 import cn.ppps.forwarder.widget.GuideTipsDialog
-import cn.ppps.forwarder.workers.LoadAppListWorker
 import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import com.hjq.permissions.permission.base.IPermission
-import com.jeremyliao.liveeventbus.LiveEventBus
 import com.xuexiang.xaop.annotation.SingleClick
 import com.xuexiang.xpage.annotation.Page
 import com.xuexiang.xpage.core.PageOption
@@ -76,8 +57,6 @@ import com.xuexiang.xui.widget.button.switchbutton.SwitchButton
 import com.xuexiang.xui.widget.dialog.materialdialog.DialogAction
 import com.xuexiang.xui.widget.dialog.materialdialog.MaterialDialog
 import com.xuexiang.xui.widget.picker.XSeekBar
-import com.xuexiang.xui.widget.picker.widget.builder.OptionsPickerBuilder
-import com.xuexiang.xui.widget.picker.widget.listener.OnOptionsSelectListener
 import com.xuexiang.xutil.XUtil
 import com.xuexiang.xutil.XUtil.getPackageManager
 import com.xuexiang.xutil.file.FileUtils
@@ -89,17 +68,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
 
     private val TAG: String = SettingsFragment::class.java.simpleName
     private var titleBar: TitleBar? = null
-    private val mTimeOption = DataProvider.timePeriodOption
-    private var initViewsFinished = false
-
-    //已安装App信息列表
-    private val appListSpinnerList = ArrayList<AppListAdapterItem>()
-    private lateinit var appListSpinnerAdapter: AppListSpinnerAdapter<*>
-    private val appListObserver = Observer { it: String ->
-        Log.d(TAG, "EVENT_LOAD_APP_LIST: $it")
-        initAppSpinner()
-    }
-
     override fun viewBindingInflate(
         inflater: LayoutInflater,
         container: ViewGroup,
@@ -144,32 +112,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         //转发应用通知
         switchEnableAppNotify(binding!!.sbEnableAppNotify, binding!!.scbCancelAppNotify, binding!!.scbNotUserPresent)
 
-        //发现蓝牙设备服务
-        switchEnableBluetooth(binding!!.sbEnableBluetooth, binding!!.layoutBluetoothSetting, binding!!.xsbScanInterval, binding!!.scbIgnoreAnonymous)
-        //GPS定位功能
-        switchEnableLocation(binding!!.sbEnableLocation, binding!!.layoutLocationSetting, binding!!.rgAccuracy, binding!!.rgPowerRequirement, binding!!.xsbMinInterval, binding!!.xsbMinDistance)
-        //短信指令
-        switchEnableSmsCommand(binding!!.sbEnableSmsCommand, binding!!.etSafePhone)
-        //靠近听筒关屏
-        switchEnableCloseToEarpieceTurnOffScreen(binding!!.layoutEnableCloseToEarpieceTurnOffScreen, binding!!.sbEnableCloseToEarpieceTurnOffScreen)
-        //启动时异步获取已安装App信息
-        switchEnableLoadAppList(binding!!.sbEnableLoadAppList, binding!!.scbLoadUserApp, binding!!.scbLoadSystemApp)
-        //设置自动消除额外APP通知
-        editExtraAppList(binding!!.etAppList)
-        //设置APP通知关键词黑名单
-        editAppNotifyBlacklist(binding!!.etAppNotifyBlacklist)
-        //自动过滤多久内重复消息
-        binding!!.xsbDuplicateMessagesLimits.setDefaultValue(SettingUtils.duplicateMessagesLimits)
-        binding!!.xsbDuplicateMessagesLimits.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            SettingUtils.duplicateMessagesLimits = newValue
-        }
-        //免打扰(禁用转发)时间段
-        binding!!.tvSilentPeriod.text = mTimeOption[SettingUtils.silentPeriodStart] + " ~ " + mTimeOption[SettingUtils.silentPeriodEnd]
-        binding!!.scbSilentPeriodLogs.isChecked = SettingUtils.enableSilentPeriodLogs
-        binding!!.scbSilentPeriodLogs.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.enableSilentPeriodLogs = isChecked
-        }
-
         //开机启动
         checkWithReboot(binding!!.sbWithReboot, binding!!.tvAutoStartup)
         //忽略电池优化设置
@@ -208,44 +150,20 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         //调试模式
         switchDebugMode(binding!!.sbDebugMode)
 
-        initViewsFinished = true
-    }
-
-    override fun onResume() {
-        super.onResume()
-        //初始化APP下拉列表
-        initAppSpinner()
     }
 
     override fun initListeners() {
-        binding!!.btnSilentPeriod.setOnClickListener(this)
         binding!!.btnExtraDeviceMark.setOnClickListener(this)
         binding!!.btnExtraSim1.setOnClickListener(this)
         binding!!.btnExtraSim2.setOnClickListener(this)
         binding!!.btnExportLog.setOnClickListener(this)
 
-        //监听已安装App信息列表加载完成事件
-        LiveEventBus.get(EVENT_LOAD_APP_LIST, String::class.java).observeStickyForever(appListObserver)
     }
 
     @SuppressLint("SetTextI18n")
     @SingleClick
     override fun onClick(v: View) {
         when (v.id) {
-            R.id.btn_silent_period -> {
-                OptionsPickerBuilder(context, OnOptionsSelectListener { _: View?, options1: Int, options2: Int, _: Int ->
-                    SettingUtils.silentPeriodStart = options1
-                    SettingUtils.silentPeriodEnd = options2
-                    val txt = mTimeOption[options1] + " ~ " + mTimeOption[options2]
-                    binding!!.tvSilentPeriod.text = txt
-                    XToastUtils.toast(txt)
-                    return@OnOptionsSelectListener false
-                }).setTitleText(getString(R.string.select_time_period)).setSelectOptions(SettingUtils.silentPeriodStart, SettingUtils.silentPeriodEnd).build<Any>().also {
-                    it.setNPicker(mTimeOption, mTimeOption)
-                    it.show()
-                }
-            }
-
             R.id.btn_extra_device_mark -> {
                 binding!!.etExtraDeviceMark.setText(PhoneUtils.getDeviceName())
                 return
@@ -525,336 +443,14 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
     }
 
     //发现蓝牙设备服务
-    private fun switchEnableBluetooth(@SuppressLint("UseSwitchCompatOrMaterialCode") sbEnableBluetooth: SwitchButton, layoutBluetoothSetting: LinearLayout, xsbScanInterval: XSeekBar, scbIgnoreAnonymous: SmoothCheckBox) {
-        sbEnableBluetooth.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enableBluetooth = isChecked
-            layoutBluetoothSetting.visibility = if (isChecked) View.VISIBLE else View.GONE
-            if (isChecked) {
-                XXPermissions.with(this)
-                    .permission(PermissionLists.getBluetoothScanPermission())
-                    .permission(PermissionLists.getBluetoothConnectPermission())
-                    .permission(PermissionLists.getBluetoothAdvertisePermission())
-                    .permission(PermissionLists.getAccessFineLocationPermission())
-                    .request(object : OnPermissionCallback {
-                        override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                            val allGranted = deniedList.isEmpty()
-                            if (!allGranted) {
-                                // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                                val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                                if (doNotAskAgain) {
-                                    XToastUtils.error(R.string.toast_denied_never)
-                                    XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                                }
-                                // 处理权限请求失败的逻辑
-                                XToastUtils.warning(getString(R.string.enable_bluetooth) + ": " + getString(R.string.toast_granted_part))
-                                SettingUtils.enableBluetooth = false
-                                sbEnableBluetooth.isChecked = false
-                                restartBluetoothService(ACTION_STOP)
-                                return
-                            }
-                            restartBluetoothService(ACTION_START)
-                        }
-                    })
-            } else {
-                restartBluetoothService(ACTION_STOP)
-            }
-        }
-        val isEnable = SettingUtils.enableBluetooth
-        sbEnableBluetooth.isChecked = isEnable
-        layoutBluetoothSetting.visibility = if (isEnable) View.VISIBLE else View.GONE
-
-        //扫描蓝牙设备间隔
-        xsbScanInterval.setDefaultValue((SettingUtils.bluetoothScanInterval / 1000).toInt())
-        xsbScanInterval.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue * 1000L != SettingUtils.bluetoothScanInterval) {
-                SettingUtils.bluetoothScanInterval = newValue * 1000L
-                restartBluetoothService()
-            }
-        }
-
-        //是否忽略匿名设备
-        scbIgnoreAnonymous.isChecked = SettingUtils.bluetoothIgnoreAnonymous
-        scbIgnoreAnonymous.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.bluetoothIgnoreAnonymous = isChecked
-            restartBluetoothService()
-        }
-
-    }
-
     //重启蓝牙扫描服务
-    private fun restartBluetoothService(action: String = ACTION_RESTART) {
-        if (!initViewsFinished) return
-        Log.d(TAG, "restartBluetoothService, action: $action")
-        val serviceIntent = Intent(requireContext(), BluetoothScanService::class.java)
-        //如果蓝牙功能已启用，但是系统蓝牙功能不可用，则关闭蓝牙功能
-        if (SettingUtils.enableBluetooth && (!BluetoothUtils.isBluetoothEnabled() || !BluetoothUtils.hasBluetoothCapability(App.context))) {
-            XToastUtils.error(getString(R.string.toast_bluetooth_not_enabled))
-            SettingUtils.enableBluetooth = false
-            binding!!.sbEnableBluetooth.isChecked = false
-            binding!!.layoutBluetoothSetting.visibility = View.GONE
-            serviceIntent.action = ACTION_STOP
-        } else {
-            serviceIntent.action = action
-        }
-        requireContext().startService(serviceIntent)
-    }
-
     //GPS定位服务
-    private fun switchEnableLocation(@SuppressLint("UseSwitchCompatOrMaterialCode") sbEnableLocation: SwitchButton, layoutLocationSetting: LinearLayout, rgAccuracy: RadioGroup, rgPowerRequirement: RadioGroup, xsbMinInterval: XSeekBar, xsbMinDistance: XSeekBar) {
-        sbEnableLocation.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enableLocation = isChecked
-            layoutLocationSetting.visibility = if (isChecked) View.VISIBLE else View.GONE
-            if (isChecked) {
-                XXPermissions.with(this)
-                    .permission(PermissionLists.getAccessCoarseLocationPermission())
-                    .permission(PermissionLists.getAccessFineLocationPermission())
-                    .permission(PermissionLists.getAccessBackgroundLocationPermission())
-                    .request(object : OnPermissionCallback {
-                        override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                            val allGranted = deniedList.isEmpty()
-                            if (!allGranted) {
-                                // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                                val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                                if (doNotAskAgain) {
-                                    XToastUtils.error(getString(R.string.enable_location) + ": " + getString(R.string.toast_denied_never))
-                                    XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                                }
-                                // 处理权限请求失败的逻辑
-                                XToastUtils.error(getString(R.string.enable_location) + ": " + getString(R.string.toast_denied))
-                                SettingUtils.enableLocation = false
-                                sbEnableLocation.isChecked = false
-                                restartLocationService(ACTION_STOP)
-                                return
-                            }
-                            restartLocationService(ACTION_START)
-                        }
-                    })
-            } else {
-                restartLocationService(ACTION_STOP)
-            }
-        }
-        val isEnable = SettingUtils.enableLocation
-        sbEnableLocation.isChecked = isEnable
-        layoutLocationSetting.visibility = if (isEnable) View.VISIBLE else View.GONE
-
-        //设置位置精度：高精度（默认）
-        rgAccuracy.check(
-            when (SettingUtils.locationAccuracy) {
-                Criteria.ACCURACY_FINE -> R.id.rb_accuracy_fine
-                Criteria.ACCURACY_COARSE -> R.id.rb_accuracy_coarse
-                Criteria.NO_REQUIREMENT -> R.id.rb_accuracy_no_requirement
-                else -> R.id.rb_accuracy_fine
-            }
-        )
-        rgAccuracy.setOnCheckedChangeListener { _: RadioGroup?, checkedId: Int ->
-            SettingUtils.locationAccuracy = when (checkedId) {
-                R.id.rb_accuracy_fine -> Criteria.ACCURACY_FINE
-                R.id.rb_accuracy_coarse -> Criteria.ACCURACY_COARSE
-                R.id.rb_accuracy_no_requirement -> Criteria.NO_REQUIREMENT
-                else -> Criteria.ACCURACY_FINE
-            }
-            restartLocationService()
-        }
-
-        //设置电量消耗：低电耗（默认）
-        rgPowerRequirement.check(
-            when (SettingUtils.locationPowerRequirement) {
-                Criteria.POWER_HIGH -> R.id.rb_power_requirement_high
-                Criteria.POWER_MEDIUM -> R.id.rb_power_requirement_medium
-                Criteria.POWER_LOW -> R.id.rb_power_requirement_low
-                Criteria.NO_REQUIREMENT -> R.id.rb_power_requirement_no_requirement
-                else -> R.id.rb_power_requirement_low
-            }
-        )
-        rgPowerRequirement.setOnCheckedChangeListener { _: RadioGroup?, checkedId: Int ->
-            SettingUtils.locationPowerRequirement = when (checkedId) {
-                R.id.rb_power_requirement_high -> Criteria.POWER_HIGH
-                R.id.rb_power_requirement_medium -> Criteria.POWER_MEDIUM
-                R.id.rb_power_requirement_low -> Criteria.POWER_LOW
-                R.id.rb_power_requirement_no_requirement -> Criteria.NO_REQUIREMENT
-                else -> Criteria.POWER_LOW
-            }
-            restartLocationService()
-        }
-
-        //设置位置更新最小时间间隔（单位：毫秒）； 默认间隔：10000毫秒，最小间隔：1000毫秒
-        xsbMinInterval.setDefaultValue((SettingUtils.locationMinInterval / 1000).toInt())
-        xsbMinInterval.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue * 1000L != SettingUtils.locationMinInterval) {
-                SettingUtils.locationMinInterval = newValue * 1000L
-                restartLocationService()
-            }
-        }
-
-        //设置位置更新最小距离（单位：米）；默认距离：0米
-        xsbMinDistance.setDefaultValue(SettingUtils.locationMinDistance)
-        xsbMinDistance.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue != SettingUtils.locationMinDistance) {
-                SettingUtils.locationMinDistance = newValue
-                restartLocationService()
-            }
-        }
-    }
-
     //重启定位服务
-    private fun restartLocationService(action: String = ACTION_RESTART) {
-        if (!initViewsFinished) return
-        Log.d(TAG, "restartLocationService, action: $action")
-        val serviceIntent = Intent(requireContext(), LocationService::class.java)
-        //如果定位功能已启用，但是系统定位功能不可用，则关闭定位功能
-        if (SettingUtils.enableLocation && (!LocationUtils.isLocationEnabled(App.context) || !LocationUtils.hasLocationCapability(App.context))) {
-            XToastUtils.error(getString(R.string.toast_location_not_enabled))
-            SettingUtils.enableLocation = false
-            binding!!.sbEnableLocation.isChecked = false
-            binding!!.layoutLocationSetting.visibility = View.GONE
-            serviceIntent.action = ACTION_STOP
-        } else {
-            serviceIntent.action = action
-        }
-        requireContext().startService(serviceIntent)
-    }
-
     //接受短信指令
-    @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private fun switchEnableSmsCommand(sbEnableSmsCommand: SwitchButton, etSafePhone: EditText) {
-        sbEnableSmsCommand.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enableSmsCommand = isChecked
-            etSafePhone.visibility = if (isChecked) View.VISIBLE else View.GONE
-            if (isChecked) {
-                XXPermissions.with(this)
-                    // 系统设置
-                    .permission(PermissionLists.getWriteSettingsPermission())
-                    // 接收短信
-                    .permission(PermissionLists.getReceiveSmsPermission())
-                    // 发送短信
-                    .permission(PermissionLists.getSendSmsPermission())
-                    // 读取短信
-                    .permission(PermissionLists.getReadSmsPermission())
-                    .request(object : OnPermissionCallback {
-                        override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                            val allGranted = deniedList.isEmpty()
-                            if (!allGranted) {
-                                // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                                val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                                if (doNotAskAgain) {
-                                    XToastUtils.error(R.string.toast_denied_never)
-                                    XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                                }
-                                // 处理权限请求失败的逻辑
-                                XToastUtils.error(getString(R.string.sms_command) + ": " + getString(R.string.toast_denied))
-                                SettingUtils.enableSmsCommand = false
-                                sbEnableSmsCommand.isChecked = false
-                                return
-                            }
-                        }
-                    })
-            }
-        }
-        val isEnable = SettingUtils.enableSmsCommand
-        sbEnableSmsCommand.isChecked = isEnable
-        etSafePhone.visibility = if (isEnable) View.VISIBLE else View.GONE
-
-        etSafePhone.setText(SettingUtils.smsCommandSafePhone)
-        etSafePhone.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable) {
-                SettingUtils.smsCommandSafePhone = etSafePhone.text.toString().trim().removeSuffix("\n")
-            }
-        })
-    }
-
     //靠近听筒关屏
-    private fun switchEnableCloseToEarpieceTurnOffScreen(
-        layoutEnableCloseToEarpieceTurnOffScreen: View,
-        sbEnableCloseToEarpieceTurnOffScreen: SwitchButton
-    ) {
-        if (!ProximitySensorScreenHelper.isEnable()) {
-            layoutEnableCloseToEarpieceTurnOffScreen.visibility = View.GONE
-            return
-        }
-        sbEnableCloseToEarpieceTurnOffScreen.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enableCloseToEarpieceTurnOffScreen = isChecked
-            ProximitySensorScreenHelper.refresh(requireContext().applicationContext)
-        }
-        sbEnableCloseToEarpieceTurnOffScreen.isChecked =
-            SettingUtils.enableCloseToEarpieceTurnOffScreen
-    }
-
     //设置自动消除额外APP通知
-    private fun editExtraAppList(textAppList: EditText) {
-        textAppList.setText(SettingUtils.cancelExtraAppNotify)
-        textAppList.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable) {
-                SettingUtils.cancelExtraAppNotify = textAppList.text.toString().trim().replace("\r", "").replace("\n+", "\n").removeSuffix("\n")
-            }
-        })
-    }
-
     //设置APP通知关键词黑名单
-    private fun editAppNotifyBlacklist(textBlacklist: EditText) {
-        textBlacklist.setText(SettingUtils.appNotifyBlacklist)
-        textBlacklist.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable) {
-                SettingUtils.appNotifyBlacklist = textBlacklist.text.toString().trim().replace("\r", "").replace("\n+", "\n").removeSuffix("\n")
-            }
-        })
-    }
-
     //启动时异步获取已安装App信息
-    @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private fun switchEnableLoadAppList(sbEnableLoadAppList: SwitchButton, scbLoadUserApp: SmoothCheckBox, scbLoadSystemApp: SmoothCheckBox) {
-        val isEnable: Boolean = SettingUtils.enableLoadAppList
-        sbEnableLoadAppList.isChecked = isEnable
-
-        sbEnableLoadAppList.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked && !SettingUtils.enableLoadUserAppList && !SettingUtils.enableLoadSystemAppList) {
-                sbEnableLoadAppList.isChecked = false
-                SettingUtils.enableLoadAppList = false
-                XToastUtils.error(getString(R.string.load_app_list_toast))
-                return@setOnCheckedChangeListener
-            }
-            SettingUtils.enableLoadAppList = isChecked
-            if (isChecked) {
-                XToastUtils.info(getString(R.string.loading_app_list))
-                val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
-                WorkManager.getInstance(XUtil.getContext()).enqueue(request)
-            }
-        }
-        scbLoadUserApp.isChecked = SettingUtils.enableLoadUserAppList
-        scbLoadUserApp.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.enableLoadUserAppList = isChecked
-            if (SettingUtils.enableLoadAppList && !SettingUtils.enableLoadUserAppList && !SettingUtils.enableLoadSystemAppList) {
-                sbEnableLoadAppList.isChecked = false
-                SettingUtils.enableLoadAppList = false
-                XToastUtils.error(getString(R.string.load_app_list_toast))
-            }
-            if (isChecked && SettingUtils.enableLoadAppList && App.UserAppList.isEmpty()) {
-                XToastUtils.info(getString(R.string.loading_app_list))
-                val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
-                WorkManager.getInstance(XUtil.getContext()).enqueue(request)
-            }
-        }
-        scbLoadSystemApp.isChecked = SettingUtils.enableLoadSystemAppList
-        scbLoadSystemApp.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.enableLoadSystemAppList = isChecked
-            if (SettingUtils.enableLoadAppList && !SettingUtils.enableLoadUserAppList && !SettingUtils.enableLoadSystemAppList) {
-                sbEnableLoadAppList.isChecked = false
-                SettingUtils.enableLoadAppList = false
-                XToastUtils.error(getString(R.string.load_app_list_toast))
-            }
-            if (isChecked && SettingUtils.enableLoadAppList && App.SystemAppList.isEmpty()) {
-                XToastUtils.info(getString(R.string.loading_app_list))
-                val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
-                WorkManager.getInstance(XUtil.getContext()).enqueue(request)
-            }
-        }
-    }
-
     //开机启动
     private fun checkWithReboot(@SuppressLint("UseSwitchCompatOrMaterialCode") sbWithReboot: SwitchButton, tvAutoStartup: TextView) {
         tvAutoStartup.text = getAutoStartTips()
@@ -1285,47 +881,4 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
     }
 
     //初始化APP下拉列表
-    private fun initAppSpinner() {
-
-        //未开启异步获取已安装App信息开关时，不显示已安装APP下拉框
-        if (!SettingUtils.enableLoadAppList) return
-
-        if (App.UserAppList.isEmpty() && App.SystemAppList.isEmpty()) {
-            //XToastUtils.info(getString(R.string.loading_app_list))
-            val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
-            WorkManager.getInstance(XUtil.getContext()).enqueue(request)
-            return
-        }
-
-        appListSpinnerList.clear()
-        if (SettingUtils.enableLoadUserAppList) {
-            for (appInfo in App.UserAppList) {
-                if (TextUtils.isEmpty(appInfo.packageName)) continue
-                appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
-            }
-        }
-        if (SettingUtils.enableLoadSystemAppList) {
-            for (appInfo in App.SystemAppList) {
-                if (TextUtils.isEmpty(appInfo.packageName)) continue
-                appListSpinnerList.add(AppListAdapterItem(appInfo.name, appInfo.icon, appInfo.packageName))
-            }
-        }
-
-        //列表为空也不显示下拉框
-        if (appListSpinnerList.isEmpty()) return
-
-        appListSpinnerAdapter = AppListSpinnerAdapter(appListSpinnerList).setIsFilterKey(true).setFilterColor("#EF5362").setBackgroundSelector(R.drawable.selector_custom_spinner_bg)
-        binding!!.spApp.setAdapter(appListSpinnerAdapter)
-        binding!!.spApp.setOnItemClickListener { _: AdapterView<*>, _: View, position: Int, _: Long ->
-            try {
-                val appInfo = appListSpinnerAdapter.getItemSource(position) as AppListAdapterItem
-                CommonUtils.insertOrReplaceText2Cursor(binding!!.etAppList, appInfo.packageName.toString() + "\n")
-            } catch (e: Exception) {
-                XToastUtils.error(e.message.toString())
-            }
-        }
-        binding!!.layoutSpApp.visibility = View.VISIBLE
-
-    }
-
 }

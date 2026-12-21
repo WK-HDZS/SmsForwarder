@@ -17,8 +17,6 @@ import android.os.IBinder
 import android.text.TextUtils
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.Observer
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import cn.ppps.forwarder.App
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.activity.MainActivity
@@ -43,9 +41,7 @@ import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.TASK_CONDITION_CRON
 import cn.ppps.forwarder.utils.VibrationUtils
 import cn.ppps.forwarder.utils.task.CronJobScheduler
-import cn.ppps.forwarder.workers.LoadAppListWorker
 import com.jeremyliao.liveeventbus.LiveEventBus
-import com.xuexiang.xutil.XUtil
 import frpclib.Frpclib
 import io.reactivex.Single
 import io.reactivex.SingleObserver
@@ -282,12 +278,6 @@ class ForegroundService : Service() {
                     CronJobScheduler.cancelTask(task.id)
                     CronJobScheduler.scheduleTask(task)
                 }
-            }
-
-            //异步获取所有已安装 App 信息
-            if (SettingUtils.enableLoadAppList) {
-                val request = OneTimeWorkRequestBuilder<LoadAppListWorker>().build()
-                WorkManager.getInstance(XUtil.getContext()).enqueue(request)
             }
 
             //启动 Frpc

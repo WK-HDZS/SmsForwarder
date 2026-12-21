@@ -13,6 +13,5 @@ data class HttpServerSetting(
     var enableApiContactQuery: Boolean = HttpServerUtils.enableApiContactQuery, //是否启用远程查联系人
     var enableApiContactAdd: Boolean = HttpServerUtils.enableApiContactAdd, //是否启用远程加联系人
     var enableApiWol: Boolean = HttpServerUtils.enableApiWol, //是否启用远程WOL
-    var enableApiLocation: Boolean = HttpServerUtils.enableApiLocation, //是否启用远程找手机
     var enableApiBatteryQuery: Boolean = HttpServerUtils.enableApiBatteryQuery, //是否启用远程查电量
 ) : Serializable

@@ -29,7 +29,6 @@ import cn.ppps.forwarder.entity.TaskSetting
 import cn.ppps.forwarder.utils.CHECK_IS
 import cn.ppps.forwarder.utils.CHECK_SIM_SLOT_ALL
 import cn.ppps.forwarder.utils.CommonUtils
-import cn.ppps.forwarder.utils.DataProvider
 import cn.ppps.forwarder.utils.FILED_TRANSPOND_ALL
 import cn.ppps.forwarder.utils.KEY_BACK_DATA_ACTION
 import cn.ppps.forwarder.utils.KEY_BACK_DESCRIPTION_ACTION
@@ -53,8 +52,6 @@ import com.xuexiang.xrouter.launcher.XRouter
 import com.xuexiang.xrouter.utils.TextUtils
 import com.xuexiang.xui.utils.CountDownButtonHelper
 import com.xuexiang.xui.widget.actionbar.TitleBar
-import com.xuexiang.xui.widget.picker.widget.builder.OptionsPickerBuilder
-import com.xuexiang.xui.widget.picker.widget.listener.OnOptionsSelectListener
 import com.xuexiang.xutil.resource.ResUtils.getDrawable
 import io.reactivex.SingleObserver
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -73,11 +70,6 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
     @JvmField
     @AutoWired(name = KEY_EVENT_DATA_ACTION)
     var eventData: String? = null
-
-    //免打扰(禁用转发)时间段
-    private val mTimeOption = DataProvider.timePeriodOption
-    private var silentPeriodStart = 0
-    private var silentPeriodEnd = 0
 
     //所有发送通道下拉框
     private var senderListAll = mutableListOf<Sender>()
@@ -151,8 +143,6 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
                 binding!!.layoutRegexReplace.visibility = View.VISIBLE
                 binding!!.etRegexReplace.setText(settingVo.regexReplace.trim())
             }
-            silentPeriodStart = settingVo.silentPeriodStart
-            silentPeriodEnd = settingVo.silentPeriodEnd
         }
 
         //初始化发送通道下拉框
@@ -168,7 +158,6 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
     }
 
     override fun initListeners() {
-        binding!!.btnSilentPeriod.setOnClickListener(this)
         binding!!.btnTest.setOnClickListener(this)
         binding!!.btnDel.setOnClickListener(this)
         binding!!.btnSave.setOnClickListener(this)
@@ -179,10 +168,6 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
 
     override fun onCheckedChanged(buttonView: CompoundButton?, isChecked: Boolean) {
         when (buttonView?.id) {
-            R.id.sb_status -> {
-                binding!!.layoutSilentPeriod.visibility = if (isChecked) View.VISIBLE else View.GONE
-            }
-
             R.id.sb_sms_template -> {
                 if (isChecked) {
                     binding!!.layoutSmsTemplate.visibility = View.VISIBLE
@@ -209,20 +194,6 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
     override fun onClick(v: View) {
         try {
             when (v.id) {
-                R.id.btn_silent_period -> {
-                    OptionsPickerBuilder(context, OnOptionsSelectListener { _: View?, options1: Int, options2: Int, _: Int ->
-                        silentPeriodStart = options1
-                        silentPeriodEnd = options2
-                        val txt = mTimeOption[options1] + " ~ " + mTimeOption[options2]
-                        binding!!.tvSilentPeriod.text = txt
-                        XToastUtils.toast(txt)
-                        return@OnOptionsSelectListener false
-                    }).setTitleText(getString(R.string.select_time_period)).setSelectOptions(silentPeriodStart, silentPeriodEnd).build<Any>().also {
-                        it.setNPicker(mTimeOption, mTimeOption)
-                        it.show()
-                    }
-                }
-
                 R.id.btn_test -> {
                     mCountDownHelper?.start()
                     try {
@@ -268,9 +239,6 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
     //初始化发送通道下拉框
     @SuppressLint("SetTextI18n", "NotifyDataSetChanged")
     private fun initSenderSpinner() {
-        //免打扰(禁用转发)时间段
-        binding!!.tvSilentPeriod.text = mTimeOption[silentPeriodStart] + " ~ " + mTimeOption[silentPeriodEnd]
-
         //初始化发送通道下拉框
         binding!!.spSender.setOnItemClickListener { _: AdapterView<*>, _: View, position: Int, _: Long ->
             try {
@@ -424,8 +392,8 @@ class NotificationFragment : BaseFragment<FragmentTasksActionNotificationBinding
             Date(),
             senderListSelected,
             senderLogic,
-            silentPeriodStart,
-            silentPeriodEnd
+            0,
+            0
         )
 
         description = getString(R.string.task_notification) + ": "

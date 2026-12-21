@@ -77,6 +77,16 @@ object AppUtils {
         return getAppVersionName(App.context.packageName)
     }
 
+    fun getAppName(packageName: String): String {
+        if (packageName.isBlank()) return ""
+        return try {
+            val pm = App.context.packageManager
+            pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+        } catch (e: PackageManager.NameNotFoundException) {
+            ""
+        }
+    }
+
     private fun getAppVersionName(packageName: String): String {
         if (packageName.isBlank()) {
             return ""

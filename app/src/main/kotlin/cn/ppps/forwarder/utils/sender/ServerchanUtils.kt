@@ -22,11 +22,6 @@ class ServerchanUtils {
 
         @Throws(IllegalArgumentException::class)
         fun buildRequestUrl(rawSendKey: String): String {
-            // Rust core owns the routing rules on Android; the Kotlin code
-            // below is the fallback when the native library cannot be loaded.
-            if (ServerchanNative.isAvailable) {
-                return ServerchanNative.buildRequestUrl(rawSendKey)
-            }
             val sendKey = rawSendKey.trim()
             if (sendKey.isEmpty()) {
                 throw IllegalArgumentException("ServerChan SendKey cannot be empty")
@@ -50,9 +45,6 @@ class ServerchanUtils {
         }
 
         internal fun redactRequestUrl(requestUrl: String): String {
-            if (ServerchanNative.isAvailable) {
-                return ServerchanNative.redactRequestUrl(requestUrl)
-            }
             val lastSlash = requestUrl.lastIndexOf('/')
             if (lastSlash < 0) return "***"
             val suffix = if (requestUrl.endsWith(".send")) ".send" else ""
@@ -82,16 +74,12 @@ class ServerchanUtils {
         ) {
             val requestUrl = buildRequestUrl(setting.sendKey)
 
-            val title: String = if (rule != null) {
-                msgInfo.getTitleForSend(setting.titleTemplate, rule.regexReplace, rule.title)
-            } else {
-                msgInfo.getTitleForSend(setting.titleTemplate)
-            }
-            val content: String = if (rule != null) {
-                msgInfo.getContentForSend(rule.smsTemplate, rule.regexReplace, rule.title)
-            } else {
-                msgInfo.getContentForSend(SettingUtils.smsTemplate)
-            }
+            val (title, content) = msgInfo.getTitleAndContentForSend(
+                titleTemplate = setting.titleTemplate,
+                ruleSmsTemplate = if (rule != null) rule.smsTemplate else SettingUtils.smsTemplate,
+                regexReplace = rule?.regexReplace ?: "",
+                ruleTitle = rule?.title ?: ""
+            )
 
             Log.i(TAG, "requestUrl:${redactRequestUrl(requestUrl)}")
 
@@ -109,22 +97,31 @@ class ServerchanUtils {
                 .execute(object : SimpleCallBack<String>() {
 
                     override fun onError(e: ApiException) {
-                        Log.e(TAG, e.detailMessage)
+                        val safeError = sanitizeError(e.detailMessage ?: e.displayMessage, setting.sendKey, requestUrl)
+                        Log.e(TAG, safeError)
                         val status = 0
-                        SendUtils.updateLogs(logId, status, e.displayMessage)
+                        SendUtils.updateLogs(logId, status, safeError)
                         SendUtils.senderLogic(status, msgInfo, rule, senderIndex, msgId)
                     }
 
                     override fun onSuccess(response: String) {
-                        Log.i(TAG, response)
                         val resp = Gson().fromJson(response, ServerchanResult::class.java)
                         val status = if (resp?.code == 0L) 2 else 0
-                        SendUtils.updateLogs(logId, status, response)
+                        val safeSummary = "ServerChan response code=${resp?.code ?: "invalid"}"
+                        Log.i(TAG, safeSummary)
+                        SendUtils.updateLogs(logId, status, safeSummary)
                         SendUtils.senderLogic(status, msgInfo, rule, senderIndex, msgId)
                     }
 
                 })
 
+        }
+
+        private fun sanitizeError(message: String?, sendKey: String, requestUrl: String): String {
+            var safe = message ?: "request failed"
+            val trimmedKey = sendKey.trim()
+            if (trimmedKey.isNotEmpty()) safe = safe.replace(trimmedKey, "***")
+            return safe.replace(requestUrl, redactRequestUrl(requestUrl))
         }
 
     }

@@ -24,7 +24,6 @@ import cn.ppps.forwarder.utils.KEY_BACK_DATA_ACTION
 import cn.ppps.forwarder.utils.KEY_BACK_DESCRIPTION_ACTION
 import cn.ppps.forwarder.utils.KEY_EVENT_DATA_ACTION
 import cn.ppps.forwarder.utils.Log
-import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.TASK_ACTION_HTTPSERVER
 import cn.ppps.forwarder.utils.TaskWorker
 import cn.ppps.forwarder.utils.XToastUtils
@@ -95,7 +94,6 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
         binding!!.sbApiQueryContacts.isChecked = settingVo.enableApiContactQuery
         binding!!.sbApiAddContacts.isChecked = settingVo.enableApiContactAdd
         binding!!.sbApiWol.isChecked = settingVo.enableApiWol
-        binding!!.sbApiLocation.isChecked = settingVo.enableApiLocation
         binding!!.sbApiQueryBattery.isChecked = settingVo.enableApiBatteryQuery
     }
 
@@ -130,13 +128,6 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
             if (isChecked) checkContactsPermission()
         }
 
-        binding!!.sbApiLocation.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked && !SettingUtils.enableLocation) {
-                XToastUtils.error(getString(R.string.api_location_permission_tips))
-                binding!!.sbApiLocation.isChecked = false
-                return@setOnCheckedChangeListener
-            }
-        }
     }
 
     @SingleClick
@@ -212,9 +203,6 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
         val enableApiWol = binding!!.sbApiWol.isChecked
         if (enableApiWol) enableList.add(getString(R.string.api_wol)) else disableList.add(getString(R.string.api_wol))
 
-        val enableApiLocation = binding!!.sbApiLocation.isChecked
-        if (enableApiLocation) enableList.add(getString(R.string.api_location)) else disableList.add(getString(R.string.api_location))
-
         val enableApiBatteryQuery = binding!!.sbApiQueryBattery.isChecked
         if (enableApiBatteryQuery) enableList.add(getString(R.string.api_battery_query)) else disableList.add(getString(R.string.api_battery_query))
 
@@ -233,7 +221,7 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
             "stop"
         }
 
-        return HttpServerSetting(description.toString(), action, enableApiClone, enableApiSmsSend, enableApiSmsQuery, enableApiCallQuery, enableApiContactQuery, enableApiContactAdd, enableApiWol, enableApiLocation, enableApiBatteryQuery)
+        return HttpServerSetting(description.toString(), action, enableApiClone, enableApiSmsSend, enableApiSmsQuery, enableApiCallQuery, enableApiContactQuery, enableApiContactAdd, enableApiWol, enableApiBatteryQuery)
     }
 
     //发送短信权限

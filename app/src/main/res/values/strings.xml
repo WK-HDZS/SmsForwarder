@@ -12,10 +12,6 @@
     <string name="tag_app_version" translatable="false">{{APP_VERSION}}</string>
     <string name="tag_title" translatable="false">{{TITLE}}</string>
     <string name="tag_call_type" translatable="false">{{CALL_TYPE}}</string>
-    <string name="tag_location" translatable="false">{{LOCATION}}</string>
-    <string name="tag_location_longitude" translatable="false">{{LOCATION_LONGITUDE}}</string>
-    <string name="tag_location_latitude" translatable="false">{{LOCATION_LATITUDE}}</string>
-    <string name="tag_location_address" translatable="false">{{LOCATION_ADDRESS}}</string>
     <string name="tag_battery_pct" translatable="false">{{BATTERY_PCT}}</string>
     <string name="tag_battery_status" translatable="false">{{BATTERY_STATUS}}</string>
     <string name="tag_battery_plugged" translatable="false">{{BATTERY_PLUGGED}}</string>
@@ -43,10 +39,6 @@
     <string name="insert_tag_device_name">设备名称</string>
     <string name="insert_tag_app_version">SmsF版本</string>
     <string name="insert_tag_call_type">通话类型</string>
-    <string name="insert_tag_location">定位信息</string>
-    <string name="insert_tag_location_longitude">定位经度</string>
-    <string name="insert_tag_location_latitude">定位纬度</string>
-    <string name="insert_tag_location_address">定位地址</string>
     <string name="insert_tag_battery_pct">电池电量</string>
     <string name="insert_tag_battery_status">电池状态</string>
     <string name="insert_tag_battery_plugged">充电方式</string>
@@ -251,13 +243,6 @@
     <string name="switch_rule_status">启用该条转发规则</string>
     <string name="invalid_match_value">匹配的值不可为空</string>
     <string name="invalid_call_type">通话类型不正确，只能填写1到6的任意一个数字</string>
-    <string name="mon">周一</string>
-    <string name="tue">周二</string>
-    <string name="wed">周三</string>
-    <string name="thu">周四</string>
-    <string name="fri">周五</string>
-    <string name="sat">周六</string>
-    <string name="sun">周日</string>
     <!--SenderActivity-->
     <string name="delete_sender_title">发送通道操作确认</string>
     <string name="delete_sender_tips">删除发送通道后会级联删除其相关的转发规则、转发日志的所有记录！\n\n确定删除该条发送通道?</string>
@@ -379,15 +364,8 @@
     <string name="regexp_number_only" tools:ignore="TypographyDashes,Typos">^[1-9]?\\d+$</string>
     <string name="retry_interval">请求重试机制</string>
     <string name="retry_interval_tips">次数=0禁用,逐次递增</string>
-    <string name="filtering_duplicate_messages">自动过滤多久内重复消息</string>
-    <string name="filtering_duplicate_messages_tips">0=禁用，判断重复：类型+来源+内容</string>
     <string name="forward_sms">转发短信广播</string>
     <string name="forward_sms_tips">请授予读取短信、通知类短信、发送短信等权限，关闭验证码保护</string>
-    <string name="sms_command">短信指令</string>
-    <string name="sms_command_tips">根据短信指令开关对应功能，指令格式：smsf#功能名#动作名</string>
-    <string name="close_to_earpiece_turn_off_screen">靠近听筒关屏</string>
-    <string name="close_to_earpiece_turn_off_screen_tips">手动关闭系统超时锁屏后，盖住听筒即可关屏并保持唤醒状态</string>
-    <string name="safe_phone_tips">仅处理指定手机请求，多个手机以逗号分隔</string>
     <string name="forward_calls">转发通话记录</string>
     <string name="forward_calls_tips">请授予读取通话记录、联系人等权限，并选择转发类型，再开启</string>
     <string name="forward_app_notify">转发应用通知</string>
@@ -441,8 +419,6 @@
     <string name="invalid_port">请输入合法的端口号</string>
     <string name="no_network">没有网络</string>
     <string name="appicon">应用图标</string>
-    <string name="user_app">用户应用</string>
-    <string name="system_app">系统应用</string>
     <string name="tips_get_installed_apps">请先授予获取应用列表权限</string>
     <string name="tips_notification">请先授予发送通知权限，有利于《短信转发器》保活！</string>
     <string name="tips_notification_listener">请先授予《短信转发器》通知使用权，否则无法转发APP通知，已经自动关闭转发!</string>
@@ -529,7 +505,6 @@
     <string name="unknown_call">未知通话</string>
     <string name="forwarding_call">呼叫转移：</string>
     <string name="optional_action">可选操作：</string>
-    <string name="optional_type">可选类型：</string>
     <string name="keep_alive">保活措施</string>
     <string name="keep_alive_tips">开启前三项授权或设置，不禁用通知栏，避免APP被杀</string>
     <string name="custom_settings">个性设置</string>
@@ -589,8 +564,6 @@
     <string name="toast_granted_part">获取部分权限成功，但部分权限未正常授予，APP部分功能可能受限！</string>
     <string name="toast_denied_never">被永久拒绝授权，前往系统设置手动授予权限？</string>
     <string name="toast_denied">获取必需的权限失败，APP功能可能受限！</string>
-    <string name="play_silence_music">后台播放无声音乐</string>
-    <string name="one_pixel_activity">1像素透明Activity</string>
     <string name="optional">可选</string>
     <string name="TelegramChatIdTips">请按照wiki中的步骤获取</string>
     <string name="TelegramMessageThreadIdTips">可选，请按照wiki中的步骤获取</string>
@@ -702,10 +675,6 @@
     <string name="choose_frpc">下拉选择，关键字模糊匹配</string>
     <string name="choose_task">下拉选择，关键字模糊匹配</string>
     <string name="choose_app">已装APP列表</string>
-    <string name="extra_app">额外消除应用通知</string>
-    <string name="extra_app_hint">一行一个包名\n开启异步加载App列表以便选择</string>
-    <string name="app_notify_blacklist">APP通知关键词黑名单</string>
-    <string name="app_notify_blacklist_hint">一行一个关键词，支持正则表达式\n通知标题或内容命中任一关键词则不转发</string>
     <string name="choose_app_hint">下拉选择获取包名，关键字模糊匹配APP名称</string>
     <string name="regex_multi_match" tools:ignore="TypographyDashes">^\\s*(并且|或者)\\s(是|不是)\\s(手机号|APP包名|短信内容|通知内容|通知标题|卡槽信息|通话类型|UID)\\s(相等|包含|不包含|开头|结尾|正则匹配)\\s(.*)$</string>
     <string name="privacy_content_1">欢迎使用</string>
@@ -798,20 +767,12 @@
     <string name="api_battery_query_tips">远程查询手机电量与电池状态</string>
     <string name="api_wol">远程WOL</string>
     <string name="api_wol_tips">远程打开启用LAN唤醒功能(Wake-On-LAN)的设备</string>
-    <string name="api_location">远程找手机</string>
-    <string name="api_location_tips">远程查询手机定位，方便找回手机/防止老少走丢</string>
-    <string name="api_location_permission_tips">请先在【通用设置】中【启用GPS定位功能】</string>
     <string name="api_config_query">远程查配置</string>
     <string name="api_config_query_tips">远程查询服务端的接口开关与安全措施，客户端连接测试与一键克隆需要先开启</string>
     <string name="sign_key_required">「校验签名」模式下签名密钥不能为空</string>
     <string name="sign_key_required_tips">已自动生成并填充签名密钥</string>
     <string name="client_sign_key_required">请先填写与服务端一致的签名密钥</string>
     <string name="safety_measures_mismatch">客户端与服务端的安全措施不一致</string>
-    <string name="location_longitude">经度：%s</string>
-    <string name="location_latitude">纬度：%s</string>
-    <string name="location_address">地址：%s</string>
-    <string name="location_time">时间：%s</string>
-    <string name="location_provider">供应商：%s</string>
 
     <string name="sim_slot">发送卡槽</string>
     <string name="display_name">姓名</string>
@@ -925,18 +886,7 @@
     <string name="pure_task_mode_tips">启动APP时直接进入自动任务</string>
     <string name="debug_mode">开启调试模式</string>
     <string name="debug_mode_tips">将Log.*写入文件，以便排查问题；可导出到下载目录</string>
-    <string name="optional_components">可选组件：</string>
-    <string name="enable_cactus">启用 Cactus 增强保活措施（会增加耗电）</string>
-    <string name="enable_cactus_tips">双进程前台服务/JobScheduler/WorkManager/1像素/无声音乐</string>
-    <string name="music_interval">唤醒间隔</string>
-    <string name="load_app_list">启动时异步获取已安装App列表</string>
-    <string name="load_app_list_tips">用于加速进入应用列表/编辑转发规则下拉选择/替换{{APP_NAME}}</string>
-    <string name="load_app_list_toast">开启异步获取已安装App列表时必选一个类型</string>
     <string name="no_server_history">暂无历史记录，接口测试通过后自动加入</string>
-    <string name="select_time_period">时间段选择</string>
-    <string name="silent_time_period">免打扰(禁用转发)时间段</string>
-    <string name="silent_time_period_tips">结束时间小于开始则跨天；相等则禁用</string>
-    <string name="silent_time_period_logs">记录日志</string>
     <string name="download_frpc_tips">是否立即下载，并重启加载？</string>
     <string name="download_frpc_tips2">下载成功，是否立即重启加载？</string>
     <string name="appkey">AppKey</string>
@@ -1008,28 +958,8 @@
     <string name="ipv4">IPv4</string>
     <string name="ipv6">IPv6</string>
 
-    <string name="enable_location">GPS定位服务</string>
-    <string name="enable_location_dialog">必须开启定位服务，才能使用获取！\n是否立即启用？</string>
-    <string name="enable_location_tips">以便支持 查找手机、{{定位信息}}标签 等需要GPS的功能</string>
-    <string name="accuracy">位置精度</string>
-    <string name="accuracy_fine">精确位置</string>
-    <string name="accuracy_coarse">模糊位置</string>
-    <string name="no_requirement">不要求</string>
-    <string name="power_requirement">电量消耗</string>
-    <string name="power_requirement_low">低</string>
-    <string name="power_requirement_medium">中</string>
-    <string name="power_requirement_high">高</string>
-    <string name="location_update">位置更新</string>
-    <string name="min_interval">最小时间间隔</string>
-    <string name="min_distance">最小距离间隔</string>
-    <string name="meter">米</string>
     <string name="uid">UID</string>
 
-    <string name="enable_bluetooth">发现蓝牙设备服务</string>
-    <string name="enable_bluetooth_dialog">必须开启发现蓝牙设备服务，才能使用获取！\n是否立即启用？</string>
-    <string name="enable_bluetooth_tips">以便支持 自动任务 等需要发现蓝牙的功能</string>
-    <string name="scan_interval">扫描间隔</string>
-    <string name="ignore_anonymous">忽略匿名设备</string>
 
     <string name="task_name_status">任务名称/状态</string>
     <string name="task_conditions">如果</string>
@@ -1053,10 +983,6 @@
     <string name="bottom_sheet_close">关  闭</string>
     <string name="task_cron">定时任务</string>
     <string name="task_cron_tips">采用 Quartz Cron 表达式</string>
-    <string name="task_to_address">到达地点</string>
-    <string name="task_to_address_tips">采用经纬度坐标（WGS-84坐标系）</string>
-    <string name="task_leave_address">离开地点</string>
-    <string name="task_leave_address_tips">经纬度采用WGS-84坐标系</string>
     <string name="task_network">网络状态</string>
     <string name="task_network_tips">当网络状态改变时触发</string>
     <string name="task_sim">SIM卡状态</string>
@@ -1073,8 +999,6 @@
     <string name="task_call_when">接收到%s通话广播</string>
     <string name="task_app">APP通知</string>
     <string name="task_app_when">接收到APP通知</string>
-    <string name="task_bluetooth">蓝牙设备</string>
-    <string name="task_bluetooth_tips">在蓝牙状态发生改变时触发</string>
     <string name="task_sendsms">发送短信</string>
     <string name="task_notification">推送通知</string>
     <string name="task_frpc">启停Frpc</string>
@@ -1188,45 +1112,18 @@
     <string name="time_after_screen_unlocked_description">屏幕解锁%s后</string>
     <string name="duration_minute">%s分钟</string>
 
-    <string name="calc_type_distance">根据GPS坐标计算距离</string>
-    <string name="calc_type_address">根据地址关键字判断</string>
-    <string name="longitude">经度</string>
-    <string name="latitude">纬度</string>
-    <string name="distance1">以经纬度为中心，</string>
-    <string name="distance2">米半径建立电子围栏</string>
-    <string name="current_coordinates">当前坐标</string>
-    <string name="keyword">关键字</string>
-    <string name="keyword_to_address_1">当前GPS地址包含</string>
-    <string name="keyword_to_address_2">则表示到达</string>
-    <string name="keyword_leave_address_1">当前GPS地址不包含</string>
-    <string name="keyword_leave_address_2">则表示离开</string>
-    <string name="calc_type_distance_error">经纬度或距离都不能为空</string>
-    <string name="calc_type_address_error">地址关键字不能为空</string>
-    <string name="to_address_distance_description" formatted="false">进入以经纬度(%s,%s)为中心, %s米为半径的区域</string>
-    <string name="to_address_keyword_description">进入GPS地址包含[%s]关键字区域</string>
-    <string name="leave_address_distance_description" formatted="false">离开以经纬度(%s,%s)为中心, %s米为半径的区域</string>
-    <string name="leave_address_keyword_description">离开GPS地址包含[%s]关键字区域</string>
     <string name="condition_already_exists">已添加过该类型条件</string>
+    <string name="condition_unsupported">该条件已停用，请删除后重新选择</string>
+    <string name="wifi_ssid_location_permission_tips">读取 Wi-Fi 名称需要授予定位权限；未授权时无法匹配 Wi-Fi SSID</string>
     <string name="action_already_exists">已添加过该类型动作</string>
-    <string name="only_one_location_condition">进入地点 与 离开地点 类型条件互斥</string>
     <string name="only_one_msg_condition">短信广播/通话广播/APP通知 类型条件互斥</string>
     <string name="msg_condition_must_be_trigger">短信广播/通话广播/APP通知 类型条件只能作为触发条件</string>
-    <string name="current_address">当前地址：%s</string>
-    <string name="location_failed">定位失败，请稍后重试</string>
-    <string name="current_distance_from_center">, 当前距离中心%s米</string>
 
     <string name="specified_uid">指定配置</string>
     <string name="specified_rule">指定规则</string>
     <string name="specified_sender">指定通道</string>
     <string name="specified_task">指定任务</string>
 
-    <string name="multi_languages">多语言设置</string>
-    <string name="multi_languages_tips">SmsForwarder启动时界面默认显示的语言</string>
-    <string name="multi_languages_toast">需要重启App以便切换到您选择的语言</string>
-    <string name="follow_system">跟随系统</string>
-    <string name="simplified_chinese">简体中文</string>
-    <string name="traditional_chinese">繁體中文</string>
-    <string name="english">English</string>
     <string name="log_export_failed">导出日志失败！</string>
     <string name="log_export_success">导出日志成功！存放路径：</string>
     <string name="all_auto_started_frpc">所有自启动的Frpc</string>
@@ -1240,8 +1137,6 @@
     <string name="union_id">Union ID</string>
     <string name="chat_id">Chat ID</string>
     <string name="receive_id">消息接收者ID</string>
-    <string name="toast_location_not_enabled">位置服务未开启，请先前往系统设置中开启！</string>
-    <string name="toast_bluetooth_not_enabled">蓝牙服务未开启，请先前往系统设置中开启！</string>
     <string name="task_condition_check_again">延迟执行时再次校验</string>
     <string name="task_condition_check_again_tips">作为触发条件时，在延迟执行动作时再次校验是否满足</string>
 
@@ -1273,19 +1168,5 @@
     <string name="invalid_cron">请设置定时任务的时间</string>
     <string name="invalid_proxy_host">代理服务器主机名解析失败：proxyHost=%s</string>
 
-    <string name="bluetooth_state_changed">蓝牙状态变化</string>
-    <string name="specified_state">指定状态</string>
-    <string name="state_on">已打开</string>
-    <string name="state_off">已关闭</string>
-    <string name="bluetooth_discovery_finished">蓝牙设备搜索完成</string>
-    <string name="specified_result">指定结果</string>
-    <string name="discovered">已发现</string>
-    <string name="undiscovered">未发现</string>
-    <string name="bluetooth_acl_connected">蓝牙设备已连接</string>
-    <string name="bluetooth_acl_disconnected">蓝牙设备已断开</string>
-    <string name="specified_device">指定设备</string>
-    <string name="bluetooth_not_supported">不支持蓝牙设备</string>
-    <string name="start_discovery">搜索设备</string>
-    <string name="invalid_bluetooth_mac_address">蓝牙设备MAC地址无效，例如：AA:BB:CC:DD:EE:FF</string>
     <string name="auto_start_redmi"><![CDATA[红米手机：授权管理 -> 自启动管理 -> 允许应用自启动]]></string>
 </resources>

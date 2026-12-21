@@ -1,9 +1,7 @@
 package cn.ppps.forwarder.utils.task
 
-import android.bluetooth.BluetoothAdapter
 import android.os.BatteryManager
 import cn.ppps.forwarder.R
-import cn.ppps.forwarder.entity.LocationInfo
 import cn.ppps.forwarder.utils.SP_BATTERY_HEALTH
 import cn.ppps.forwarder.utils.SP_BATTERY_INFO
 import cn.ppps.forwarder.utils.SP_BATTERY_LEVEL
@@ -12,15 +10,10 @@ import cn.ppps.forwarder.utils.SP_BATTERY_PLUGGED
 import cn.ppps.forwarder.utils.SP_BATTERY_STATUS
 import cn.ppps.forwarder.utils.SP_BATTERY_TEMPERATURE
 import cn.ppps.forwarder.utils.SP_BATTERY_VOLTAGE
-import cn.ppps.forwarder.utils.SP_BLUETOOTH_STATE
-import cn.ppps.forwarder.utils.SP_CONNECTED_DEVICE
 import cn.ppps.forwarder.utils.SP_DATA_SIM_SLOT
-import cn.ppps.forwarder.utils.SP_DISCOVERED_DEVICES
 import cn.ppps.forwarder.utils.SP_IPV4
 import cn.ppps.forwarder.utils.SP_IPV6
 import cn.ppps.forwarder.utils.SP_IP_LIST
-import cn.ppps.forwarder.utils.SP_LOCATION_INFO_NEW
-import cn.ppps.forwarder.utils.SP_LOCATION_INFO_OLD
 import cn.ppps.forwarder.utils.SP_LOCK_SCREEN_ACTION
 import cn.ppps.forwarder.utils.SP_NETWORK_STATE
 import cn.ppps.forwarder.utils.SP_SIM_STATE
@@ -39,16 +32,13 @@ import cn.ppps.forwarder.utils.TASK_ACTION_SETTINGS
 import cn.ppps.forwarder.utils.TASK_ACTION_TASK
 import cn.ppps.forwarder.utils.TASK_CONDITION_APP
 import cn.ppps.forwarder.utils.TASK_CONDITION_BATTERY
-import cn.ppps.forwarder.utils.TASK_CONDITION_BLUETOOTH
 import cn.ppps.forwarder.utils.TASK_CONDITION_CALL
 import cn.ppps.forwarder.utils.TASK_CONDITION_CHARGE
 import cn.ppps.forwarder.utils.TASK_CONDITION_CRON
-import cn.ppps.forwarder.utils.TASK_CONDITION_LEAVE_ADDRESS
 import cn.ppps.forwarder.utils.TASK_CONDITION_LOCK_SCREEN
 import cn.ppps.forwarder.utils.TASK_CONDITION_NETWORK
 import cn.ppps.forwarder.utils.TASK_CONDITION_SIM
 import cn.ppps.forwarder.utils.TASK_CONDITION_SMS
-import cn.ppps.forwarder.utils.TASK_CONDITION_TO_ADDRESS
 
 /**
  * 自动任务工具类 —— 用于存储自动任务相关的配置
@@ -61,8 +51,6 @@ class TaskUtils private constructor() {
         fun getTypeImageId(type: Int): Int {
             return when (type) {
                 TASK_CONDITION_CRON -> R.drawable.auto_task_icon_custom_time
-                TASK_CONDITION_TO_ADDRESS -> R.drawable.auto_task_icon_to_address
-                TASK_CONDITION_LEAVE_ADDRESS -> R.drawable.auto_task_icon_leave_address
                 TASK_CONDITION_NETWORK -> R.drawable.auto_task_icon_network
                 TASK_CONDITION_SIM -> R.drawable.auto_task_icon_sim
                 TASK_CONDITION_BATTERY -> R.drawable.auto_task_icon_battery
@@ -71,7 +59,6 @@ class TaskUtils private constructor() {
                 TASK_CONDITION_SMS -> R.drawable.auto_task_icon_sms
                 TASK_CONDITION_CALL -> R.drawable.auto_task_icon_incall
                 TASK_CONDITION_APP -> R.drawable.auto_task_icon_start_activity
-                TASK_CONDITION_BLUETOOTH -> R.drawable.auto_task_icon_bluetooth
                 TASK_ACTION_SENDSMS -> R.drawable.auto_task_icon_sms
                 TASK_ACTION_NOTIFICATION -> R.drawable.auto_task_icon_notification
                 TASK_ACTION_CLEANER -> R.drawable.auto_task_icon_cleaner
@@ -91,8 +78,6 @@ class TaskUtils private constructor() {
         fun getTypeGreyImageId(type: Int): Int {
             return when (type) {
                 TASK_CONDITION_CRON -> R.drawable.auto_task_icon_custom_time_grey
-                TASK_CONDITION_TO_ADDRESS -> R.drawable.auto_task_icon_to_address_grey
-                TASK_CONDITION_LEAVE_ADDRESS -> R.drawable.auto_task_icon_leave_address_grey
                 TASK_CONDITION_NETWORK -> R.drawable.auto_task_icon_network_grey
                 TASK_CONDITION_SIM -> R.drawable.auto_task_icon_sim_grey
                 TASK_CONDITION_BATTERY -> R.drawable.auto_task_icon_battery_grey
@@ -101,7 +86,6 @@ class TaskUtils private constructor() {
                 TASK_CONDITION_SMS -> R.drawable.auto_task_icon_sms_grey
                 TASK_CONDITION_CALL -> R.drawable.auto_task_icon_incall_grey
                 TASK_CONDITION_APP -> R.drawable.auto_task_icon_start_activity_grey
-                TASK_CONDITION_BLUETOOTH -> R.drawable.auto_task_icon_bluetooth_grey
                 TASK_ACTION_SENDSMS -> R.drawable.auto_task_icon_sms_grey
                 TASK_ACTION_NOTIFICATION -> R.drawable.auto_task_icon_notification_grey
                 TASK_ACTION_CLEANER -> R.drawable.auto_task_icon_cleaner_grey
@@ -162,23 +146,8 @@ class TaskUtils private constructor() {
         //SIM卡状态：0-未知状态，1-卡被移除，5-卡已准备就绪
         var simState: Int by SharedPreference(SP_SIM_STATE, 0)
 
-        //上次定位信息
-        var locationInfoOld: LocationInfo by SharedPreference(SP_LOCATION_INFO_OLD, LocationInfo())
-
-        //当前定位信息
-        var locationInfoNew: LocationInfo by SharedPreference(SP_LOCATION_INFO_NEW, LocationInfo())
-
         //上次锁屏广播
         var lockScreenAction: String by SharedPreference(SP_LOCK_SCREEN_ACTION, "")
-
-        //已发现的蓝牙设备
-        var discoveredDevices: MutableMap<String, String> by SharedPreference(SP_DISCOVERED_DEVICES, mutableMapOf())
-
-        //已连接的蓝牙设备
-        var connectedDevices: MutableMap<String, String> by SharedPreference(SP_CONNECTED_DEVICE, mutableMapOf())
-
-        //蓝牙状态
-        var bluetoothState: Int by SharedPreference(SP_BLUETOOTH_STATE, BluetoothAdapter.STATE_ON)
 
     }
 }

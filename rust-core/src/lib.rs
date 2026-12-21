@@ -6,6 +6,8 @@
 
 use std::fmt;
 
+pub mod render;
+
 pub const TYPE_SERVERCHAN: i32 = 6;
 pub const TYPE_SMS: i32 = 8;
 
@@ -264,9 +266,11 @@ mod tests {
 /// invalid keys, matching the previous Kotlin implementation.
 mod jni_bridge {
     use super::*;
+    use crate::render::render_for_send_json;
     use jni::objects::{JClass, JString};
     use jni::sys::{jboolean, jint, jstring, JNI_FALSE, JNI_TRUE};
     use jni::JNIEnv;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
 
     fn to_jstring(env: &mut JNIEnv<'_>, value: String) -> jstring {
         env.new_string(value)
@@ -317,5 +321,22 @@ mod jni_bridge {
         } else {
             JNI_FALSE
         }
+    }
+
+    #[no_mangle]
+    pub extern "system" fn Java_cn_ppps_forwarder_utils_template_TemplateNative_renderForSend(
+        mut env: JNIEnv<'_>,
+        _class: JClass<'_>,
+        request_json: JString<'_>,
+    ) -> jstring {
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            let input: String = match env.get_string(&request_json) {
+                Ok(s) => s.into(),
+                Err(_) => return std::ptr::null_mut(),
+            };
+            let output = render_for_send_json(&input);
+            to_jstring(&mut env, output)
+        }));
+        result.unwrap_or(std::ptr::null_mut())
     }
 }

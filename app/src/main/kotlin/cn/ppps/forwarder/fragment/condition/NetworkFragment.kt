@@ -9,6 +9,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.google.gson.Gson
+import com.hjq.permissions.OnPermissionCallback
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
+import com.hjq.permissions.permission.base.IPermission
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.core.BaseFragment
 import cn.ppps.forwarder.databinding.FragmentTasksConditionNetworkBinding
@@ -61,6 +65,7 @@ class NetworkFragment : BaseFragment<FragmentTasksConditionNetworkBinding?>(), V
             Log.d(TAG, "rgNetworkState checkedId:$checkedId")
             binding!!.layoutDataSimSlot.visibility = if (checkedId == R.id.rb_net_mobile && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) View.VISIBLE else View.GONE
             binding!!.layoutWifiSsid.visibility = if (checkedId == R.id.rb_net_wifi) View.VISIBLE else View.GONE
+            if (checkedId == R.id.rb_net_wifi) requestWifiSsidPermission()
             checkSetting(true)
         }
 
@@ -119,6 +124,20 @@ class NetworkFragment : BaseFragment<FragmentTasksConditionNetworkBinding?>(), V
     }
 
     //检查设置
+    private fun requestWifiSsidPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
+        XXPermissions.with(this)
+            .permission(PermissionLists.getAccessFineLocationPermission())
+            .permission(PermissionLists.getAccessCoarseLocationPermission())
+            .request(object : OnPermissionCallback {
+                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
+                    if (deniedList.isNotEmpty()) {
+                        XToastUtils.warning(R.string.wifi_ssid_location_permission_tips)
+                    }
+                }
+            })
+    }
+
     private fun checkSetting(updateView: Boolean = false): NetworkSetting {
         val networkStateCheckId = binding!!.rgNetworkState.checkedRadioButtonId
         val dataSimSlotCheckId = binding!!.rgDataSimSlot.checkedRadioButtonId

@@ -1,6 +1,5 @@
 package cn.ppps.forwarder.utils
 
-import android.location.Criteria
 import cn.ppps.forwarder.R
 import com.xuexiang.xutil.resource.ResUtils.getString
 
@@ -43,60 +42,14 @@ class SettingUtils private constructor() {
         //是否转发应用通知
         var enableAppNotify: Boolean by SharedPreference(SP_ENABLE_APP_NOTIFY, false)
 
-        //是否接受短信指令
-        var enableSmsCommand: Boolean by SharedPreference(SP_ENABLE_SMS_COMMAND, false)
-        var smsCommandSafePhone: String by SharedPreference(SP_SMS_COMMAND_SAFE_PHONE, "")
-
-        //是否靠近听筒关屏
-        var enableCloseToEarpieceTurnOffScreen: Boolean by SharedPreference(SP_ENABLE_CLOSE_TO_EARPIECE_TURN_OFF_SCREEN, false)
-
         //是否转发应用通知——自动消除通知
         var enableCancelAppNotify: Boolean by SharedPreference(SP_ENABLE_CANCEL_APP_NOTIFY, false)
-
-        //是否转发应用通知——自动消除额外APP通知
-        var cancelExtraAppNotify: String by SharedPreference(SP_CANCEL_EXTRA_APP_NOTIFY, "")
-
-        //是否转发应用通知——关键词黑名单（一行一个，支持正则，命中标题或内容则不转发）
-        var appNotifyBlacklist: String by SharedPreference(SP_APP_NOTIFY_BLACKLIST, "")
 
         //是否转发应用通知——仅锁屏状态
         var enableNotUserPresent: Boolean by SharedPreference(SP_ENABLE_NOT_USER_PRESENT, false)
 
-        //是否加载应用列表
-        var enableLoadAppList: Boolean by SharedPreference(ENABLE_LOAD_APP_LIST, false)
-
-        //是否加载应用列表——用户应用
-        var enableLoadUserAppList: Boolean by SharedPreference(ENABLE_LOAD_USER_APP_LIST, false)
-
-        //是否加载应用列表——系统应用
-        var enableLoadSystemAppList: Boolean by SharedPreference(ENABLE_LOAD_SYSTEM_APP_LIST, false)
-
-        //过滤多久内重复消息
-        var duplicateMessagesLimits: Int by SharedPreference(SP_DUPLICATE_MESSAGES_LIMITS, 0)
-
-        //免打扰(禁用转发)时间段——开始
-        var silentPeriodStart: Int by SharedPreference(SP_SILENT_PERIOD_START, 0)
-
-        //免打扰(禁用转发)时间段——结束
-        var silentPeriodEnd: Int by SharedPreference(SP_SILENT_PERIOD_END, 0)
-
-        //免打扰(禁用转发)时间段——记录日志
-        var enableSilentPeriodLogs: Boolean by SharedPreference(SP_ENABLE_SILENT_PERIOD_LOGS, false)
-
         //是否不在最近任务列表中显示
         var enableExcludeFromRecents: Boolean by SharedPreference(SP_ENABLE_EXCLUDE_FROM_RECENTS, false)
-
-        //是否启用Cactus增强保活措施
-        var enableCactus: Boolean by SharedPreference(SP_ENABLE_CACTUS, false)
-
-        //是否播放静音音乐
-        var enablePlaySilenceMusic: Boolean by SharedPreference(SP_ENABLE_PLAY_SILENCE_MUSIC, false)
-
-        //是否启用1像素
-        var enableOnePixelActivity: Boolean by SharedPreference(SP_ENABLE_ONE_PIXEL_ACTIVITY, false)
-
-        //无声音乐唤醒间隔（秒，越大越省电）
-        var musicInterval: Int by SharedPreference(SP_MUSIC_INTERVAL, 10)
 
         //请求接口失败重试次数
         var requestRetryTimes: Int by SharedPreference(SP_REQUEST_RETRY_TIMES, 0)
@@ -140,32 +93,51 @@ class SettingUtils private constructor() {
         //是否调试模式
         var enableDebugMode: Boolean by SharedPreference(SP_DEBUG_MODE, false)
 
-        //是否启用定位功能
-        var enableLocation: Boolean by SharedPreference(SP_LOCATION, false)
+        // 增强功能已彻底删除；升级或导入旧备份后主动清除这些遗留键，
+        // 避免旧定位坐标、安全手机号等敏感数据继续留在 Preferences 中。
+        private val REMOVED_ENHANCEMENT_KEYS = listOf(
+            "enable_sms_command",
+            "sms_command_safe_phone",
+            "enable_close_2_earpiece_turn_off_screen",
+            "enable_load_app_list",
+            "enable_load_user_app_list",
+            "enable_load_system_app_list",
+            "duplicate_messages_limits",
+            "silent_period_start",
+            "silent_period_end",
+            "enable_silent_period_logs",
+            "cancel_extra_app_notify_list",
+            "app_notify_blacklist",
+            "enable_cactus",
+            "enable_play_silence_music",
+            "enable_one_pixel_activity",
+            "music_interval",
+            "cactus_timer",
+            "cactus_last_timer",
+            "cactus_date",
+            "cactus_end_date",
+            "enable_location",
+            "location_accuracy",
+            "location_power_requirement",
+            "location_min_interval_time",
+            "location_min_distance",
+            "enable_bluetooth",
+            "bluetooth_scan_interval",
+            "bluetooth_ignore_anonymous",
+            "enable_api_location",
+            "api_location_cache",
+            "location_info_old",
+            "location_info_new",
+            "connected_device",
+            "discovered_devices",
+            "bluetooth_state",
+        )
 
-        //设置位置精度：高精度
-        var locationAccuracy: Int by SharedPreference(SP_LOCATION_ACCURACY, Criteria.ACCURACY_FINE)
-
-        //设置电量消耗：低电耗
-        var locationPowerRequirement: Int by SharedPreference(SP_LOCATION_POWER_REQUIREMENT, Criteria.POWER_LOW)
-
-        //设置位置更新最小时间间隔（单位：毫秒）； 默认间隔：10000毫秒，最小间隔：1000毫秒
-        var locationMinInterval: Long by SharedPreference(SP_LOCATION_MIN_INTERVAL, 10000L)
-
-        //设置位置更新最小距离（单位：米）；默认距离：0米
-        var locationMinDistance: Int by SharedPreference(SP_LOCATION_MIN_DISTANCE, 0)
-
-        //是否跟随系统语言
-        //var isFlowSystemLanguage: Boolean by SharedPreference(SP_IS_FLOW_SYSTEM_LANGUAGE, false)
-
-        //是否启用发现蓝牙设备服务
-        var enableBluetooth: Boolean by SharedPreference(SP_BLUETOOTH, false)
-
-        //扫描蓝牙设备间隔
-        var bluetoothScanInterval: Long by SharedPreference(SP_BLUETOOTH_SCAN_INTERVAL, 10000L)
-
-        //是否忽略匿名设备
-        var bluetoothIgnoreAnonymous: Boolean by SharedPreference(SP_BLUETOOTH_IGNORE_ANONYMOUS, true)
+        fun purgeRemovedEnhancementSettings() {
+            val editor = SharedPreference.preference.edit()
+            REMOVED_ENHANCEMENT_KEYS.forEach { editor.remove(it) }
+            editor.apply()
+        }
     }
 
     init {
