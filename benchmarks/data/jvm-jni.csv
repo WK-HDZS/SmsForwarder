@@ -1,0 +1,23 @@
+impl,operation,ns_per_op,iterations,rounds
+# java=11.0.33.1 vm=OpenJDK 64-Bit Server VM os=Windows 11 arch=amd64
+# iterations=200000 rounds=7 warmup=100000
+kotlin,url_max,370.07,200000,7
+kotlin,url_sc3,395.80,200000,7
+kotlin,url_turbo,279.37,200000,7
+kotlin,url_invalid_max,4043.01,200000,7
+rust_jni,url_max,2047.34,200000,7
+rust_jni,url_sc3,2368.42,200000,7
+rust_jni,url_turbo,2252.98,200000,7
+rust_jni,url_invalid_max,20422.77,200000,7
+kotlin,redact_max,188.18,200000,7
+kotlin,redact_sc3,219.20,200000,7
+kotlin,redact_turbo,181.32,200000,7
+rust_jni,redact_max,2680.40,200000,7
+rust_jni,redact_sc3,2691.91,200000,7
+rust_jni,redact_turbo,2580.36,200000,7
+kotlin,allowlist_6,11.18,200000,7
+kotlin,allowlist_8,9.25,200000,7
+kotlin,allowlist_3_rejected,8.19,200000,7
+rust_jni,allowlist_6,21.34,200000,7
+rust_jni,allowlist_8,21.81,200000,7
+rust_jni,allowlist_3_rejected,21.28,200000,7

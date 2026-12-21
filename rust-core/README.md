@@ -52,3 +52,11 @@ $env:ANDROID_HOME = 'D:\H\android-sdk'
   fallback host.
 - This is a pilot migration. A full Rust rewrite of the Android app is not
   attempted here; see the main README for the next candidate modules.
+
+## Benchmark
+
+Host microbenchmark results and methodology are in
+[`benchmarks/REPORT.md`](../benchmarks/REPORT.md). Summary: pure Rust routing is
+faster than Kotlin, but JNI string/exception overhead makes the integrated
+path slower for these tiny functions. Do not expect an end-to-end speedup from
+this pilot.

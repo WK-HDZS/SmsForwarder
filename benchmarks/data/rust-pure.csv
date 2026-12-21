@@ -1,0 +1,11 @@
+impl,operation,ns_per_op,iterations,rounds
+rust_pure,url_max,195.18,2000000,7
+rust_pure,url_sc3,173.43,2000000,7
+rust_pure,url_turbo,93.87,2000000,7
+rust_pure,url_invalid_max,13.39,2000000,7
+rust_pure,redact_max,194.05,2000000,7
+rust_pure,redact_sc3,209.60,2000000,7
+rust_pure,redact_turbo,191.17,2000000,7
+rust_pure,allowlist_6,0.84,2000000,7
+rust_pure,allowlist_8,0.85,2000000,7
+rust_pure,allowlist_3_rejected,1.12,2000000,7
