@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.google.gson.Gson
 import cn.ppps.forwarder.core.Core
+import cn.ppps.forwarder.App
 import cn.ppps.forwarder.database.entity.Logs
 import cn.ppps.forwarder.database.entity.Msg
 import cn.ppps.forwarder.database.entity.Rule
