@@ -229,9 +229,6 @@ object SendUtils {
     //更新转发日志状态
     fun updateLogs(logId: Long?, status: Int, response: String) {
 
-        //自动任务的不需要吐司或者更新日志
-        if (logId == -1L) return
-
         //测试的没有记录ID，这里取巧了
         if (logId == null || logId == 0L) {
             if (status == 2) {

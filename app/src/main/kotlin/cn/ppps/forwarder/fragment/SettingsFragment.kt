@@ -29,7 +29,6 @@ import cn.ppps.forwarder.activity.MainActivity
 import cn.ppps.forwarder.core.BaseFragment
 import cn.ppps.forwarder.databinding.FragmentSettingsBinding
 import cn.ppps.forwarder.entity.SimInfo
-import cn.ppps.forwarder.fragment.client.CloneFragment
 import cn.ppps.forwarder.receiver.BootCompletedReceiver
 import cn.ppps.forwarder.service.ForegroundService
 import cn.ppps.forwarder.service.NotificationService
@@ -37,7 +36,6 @@ import cn.ppps.forwarder.utils.ACTION_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.AppUtils.getAppPackageName
 import cn.ppps.forwarder.utils.CommonUtils
 import cn.ppps.forwarder.utils.EXTRA_UPDATE_NOTIFICATION
-import cn.ppps.forwarder.utils.KEY_DEFAULT_SELECTION
 import cn.ppps.forwarder.utils.KeepAliveUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.PhoneUtils
@@ -90,7 +88,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
             @SingleClick
             override fun performAction(view: View) {
                 PageOption.to(CloneFragment::class.java)
-                    .putInt(KEY_DEFAULT_SELECTION, 1) //默认离线模式
                     .setNewActivity(true)
                     .open(this@SettingsFragment)
             }
@@ -143,10 +140,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         switchSmsTemplate(binding!!.sbSmsTemplate)
         //自定义模板
         editSmsTemplate(binding!!.etSmsTemplate)
-        //纯客户端模式
-        switchDirectlyToClient(binding!!.sbDirectlyToClient)
-        //纯自动任务模式
-        switchDirectlyToTask(binding!!.sbDirectlyToTask)
         //调试模式
         switchDebugMode(binding!!.sbDebugMode)
 
@@ -668,31 +661,7 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
     }
 
     //纯客户端模式
-    private fun switchDirectlyToClient(@SuppressLint("UseSwitchCompatOrMaterialCode") switchDirectlyToClient: SwitchButton) {
-        switchDirectlyToClient.isChecked = SettingUtils.enablePureClientMode
-        switchDirectlyToClient.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enablePureClientMode = isChecked
-            if (isChecked) {
-                MaterialDialog.Builder(requireContext()).content(getString(R.string.enabling_pure_client_mode)).positiveText(R.string.lab_yes).onPositive { _: MaterialDialog?, _: DialogAction? ->
-                    XUtil.exitApp()
-                }.negativeText(R.string.lab_no).show()
-            }
-        }
-    }
-
     //纯自动任务模式
-    private fun switchDirectlyToTask(@SuppressLint("UseSwitchCompatOrMaterialCode") switchDirectlyToTask: SwitchButton) {
-        switchDirectlyToTask.isChecked = SettingUtils.enablePureTaskMode
-        switchDirectlyToTask.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enablePureTaskMode = isChecked
-            if (isChecked) {
-                MaterialDialog.Builder(requireContext()).content(getString(R.string.enabling_pure_client_mode)).positiveText(R.string.lab_yes).onPositive { _: MaterialDialog?, _: DialogAction? ->
-                    XUtil.exitApp()
-                }.negativeText(R.string.lab_no).show()
-            }
-        }
-    }
-
     //调试模式
     private fun switchDebugMode(@SuppressLint("UseSwitchCompatOrMaterialCode") switchDebugMode: SwitchButton) {
         switchDebugMode.isChecked = SettingUtils.enableDebugMode

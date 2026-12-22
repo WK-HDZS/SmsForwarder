@@ -51,7 +51,7 @@ class SharedPreference<T>(private val name: String, private val default: T) : Re
                 }
             }
             editor.apply()
-            SettingUtils.purgeRemovedEnhancementSettings()
+            SettingUtils.purgeRemovedSettings()
         }
 
         /**

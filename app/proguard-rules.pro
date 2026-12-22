@@ -271,7 +271,6 @@
 -keep class cn.ppps.forwarder.core.http.entity.** {*;}
 -keep class cn.ppps.forwarder.database.entity.** {*;}
 -keep class cn.ppps.forwarder.entity.** {*;}
--keep class cn.ppps.forwarder.server.model.** {*;}
 
 # javax.mail
 -dontwarn com.sun.**
@@ -308,9 +307,6 @@
 # MultiLanguages
 -keep class com.hjq.language.** {*;}
 
-# crontab解析
--keep class gatewayapps.crondroid.** { *; }
--keep class net.redhogs.cronparser.** { *; }
 
 # 忽略所有 R8 stack map warnings
 -ignorewarnings

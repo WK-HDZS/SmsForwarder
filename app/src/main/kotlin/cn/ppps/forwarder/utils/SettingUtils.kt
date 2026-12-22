@@ -84,12 +84,6 @@ class SettingUtils private constructor() {
         //自定义模板
         var smsTemplate: String by SharedPreference(SP_SMS_TEMPLATE, "")
 
-        //是否纯客户端模式
-        var enablePureClientMode: Boolean by SharedPreference(SP_PURE_CLIENT_MODE, false)
-
-        //是否纯任务模式
-        var enablePureTaskMode: Boolean by SharedPreference(SP_PURE_TASK_MODE, false)
-
         //是否调试模式
         var enableDebugMode: Boolean by SharedPreference(SP_DEBUG_MODE, false)
 
@@ -131,9 +125,46 @@ class SettingUtils private constructor() {
             "connected_device",
             "discovered_devices",
             "bluetooth_state",
+            // 2026-12-22 去除自动任务/快捷指令、主动控制服务端+客户端、内网穿透
+            "enable_pure_client_mode",
+            "enable_pure_task_mode",
+            "enable_server_autorun",
+            "server_safety_measures",
+            "server_sign_key",
+            "server_time_tolerance",
+            "server_sm4_key",
+            "server_public_key",
+            "server_private_key",
+            "server_web_path",
+            "server_port",
+            "server_local_ip_only",
+            "enable_api_clone",
+            "enable_api_sms_send",
+            "enable_api_sms_query",
+            "enable_api_call_query",
+            "enable_api_contact_query",
+            "enable_api_contact_add",
+            "enable_api_battery_query",
+            "enable_api_wol",
+            "enable_api_config_query",
+            "wol_history",
+            "server_address",
+            "server_history",
+            "server_config",
+            "client_safety_measures",
+            "client_sign_key",
+            "security_defaults_version",
+            "battery_level",
+            "battery_voltage",
+            "battery_health",
+            "battery_temperature",
+            "data_sim_slot",
+            "wifi_ssid",
+            "sim_state",
+            "lock_screen_action",
         )
 
-        fun purgeRemovedEnhancementSettings() {
+        fun purgeRemovedSettings() {
             val editor = SharedPreference.preference.edit()
             REMOVED_ENHANCEMENT_KEYS.forEach { editor.remove(it) }
             editor.apply()

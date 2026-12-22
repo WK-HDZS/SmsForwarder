@@ -8,13 +8,11 @@
 
 --------
 
-短信转发器——不仅只转发短信，备用机必备神器！
+短信转发器——本仓库是仅保留核心本地转发能力的精简分支。
 
-监控Android手机短信、来电、APP通知，并根据指定规则转发到其他手机：钉钉群自定义机器人、钉钉企业内机器人、企业微信群机器人、企业微信应用消息、飞书群机器人、飞书企业应用、邮箱、bark、webhook、Tele****机器人、Server酱、PushPlus、手机短信等。
+监控 Android 手机短信、来电、应用通知，并按规则转发到手机短信或 Server酱；保留模板渲染、规则/发送通道/日志管理、离线配置备份恢复、帮助与关于。
 
-包括主动控制服务端与客户端，让你轻松远程发短信、查短信、查通话、查话簿、查电量等。（V3.0 新增）
-
-自动任务・快捷指令，轻松自动化，助您事半功倍，更多时间享受亲情陪伴！（v3.3 新增）
+已移除：主动控制服务端与客户端、内网穿透 Frpc、自动任务及快捷指令、应用列表复制包名，以及此前移除的增强功能。历史版本说明仅作上游参考。
 
 > 注意：从`2022-06-06`开始，原`Java版`的代码归档到`v2.x`分支，不再更新！
 
@@ -97,10 +95,6 @@
 + https://github.com/xuexiangjys/XUI （UI框架）
 + https://github.com/xuexiangjys/XUpdate （在线升级）
 + https://github.com/getActivity/XXPermissions (权限请求框架)
-+ https://github.com/mainfunx/frpc_android (内网穿透)
-+ https://github.com/gyf-dev/Cactus (保活措施)
-+ https://github.com/yanzhenjie/AndServer (HttpServer)
-+ https://github.com/jenly1314/Location (Location)
 + https://gitee.com/xuankaicat/kmnkt (socket通信)
 + [<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg" alt="GitHub license" style="width：159px; height: 32px" width="159" height="32" />](https://jb.gg/OpenSourceSupport)  (License Certificate for JetBrains All Products Pack)
 

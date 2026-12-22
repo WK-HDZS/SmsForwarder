@@ -10,36 +10,30 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.multidex.MultiDex
 import androidx.work.Configuration
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import cn.ppps.forwarder.core.Core
 import cn.ppps.forwarder.database.AppDatabase
-import cn.ppps.forwarder.database.repository.FrpcRepository
 import cn.ppps.forwarder.database.repository.LogsRepository
 import cn.ppps.forwarder.database.repository.MsgRepository
 import cn.ppps.forwarder.database.repository.RuleRepository
 import cn.ppps.forwarder.database.repository.SenderRepository
-import cn.ppps.forwarder.database.repository.TaskRepository
 import cn.ppps.forwarder.entity.SimInfo
 import cn.ppps.forwarder.receiver.BatteryReceiver
-import cn.ppps.forwarder.receiver.LockScreenReceiver
 import cn.ppps.forwarder.receiver.NetworkChangeReceiver
 import cn.ppps.forwarder.service.ForegroundService
-import cn.ppps.forwarder.service.HttpServerService
 import cn.ppps.forwarder.utils.ACTION_START
 import cn.ppps.forwarder.utils.AppInfo
-import cn.ppps.forwarder.utils.FRPC_LIB_VERSION
 import cn.ppps.forwarder.utils.HistoryUtils
-import cn.ppps.forwarder.utils.HttpServerUtils
 import cn.ppps.forwarder.utils.Log
-import cn.ppps.forwarder.utils.SecurityDefaults
+import cn.ppps.forwarder.utils.RuntimeState
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.SharedPreference
 import cn.ppps.forwarder.utils.sdkinit.UMengInit
 import cn.ppps.forwarder.utils.sdkinit.XBasicLibInit
 import cn.ppps.forwarder.utils.sdkinit.XUpdateInit
-import cn.ppps.forwarder.utils.tinker.TinkerLoadLibrary
-import com.xuexiang.xutil.file.FileUtils
-import frpclib.Frpclib
+import cn.ppps.forwarder.workers.NetworkInfoWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import java.io.BufferedWriter
@@ -55,12 +49,10 @@ class App : Application(), Configuration.Provider by Core {
 
     val applicationScope = CoroutineScope(SupervisorJob())
     val database by lazy { AppDatabase.getInstance(this) }
-    val frpcRepository by lazy { FrpcRepository(database.frpcDao()) }
     val msgRepository by lazy { MsgRepository(database.msgDao()) }
     val logsRepository by lazy { LogsRepository(database.logsDao()) }
     val ruleRepository by lazy { RuleRepository(database.ruleDao()) }
     val senderRepository by lazy { SenderRepository(database.senderDao()) }
-    val taskRepository by lazy { TaskRepository(database.taskDao()) }
 
     companion object {
         const val TAG: String = "SmsForwarder"
@@ -97,9 +89,6 @@ class App : Application(), Configuration.Provider by Core {
          * @return 当前app是否是调试开发模式
          */
         var isDebug: Boolean = BuildConfig.DEBUG
-
-        //Frpclib是否已经初始化
-        var FrpclibInited = false
 
         //是否需要在拼接字符串时添加空格
         var isNeedSpaceBetweenWords = false
@@ -139,23 +128,10 @@ class App : Application(), Configuration.Provider by Core {
             context = applicationContext
             initLibs()
 
-            //纯客户端模式
-            if (SettingUtils.enablePureClientMode) return
-
             //初始化WorkManager
             WorkManager.initialize(this, Configuration.Builder().build())
-
-            //动态加载FrpcLib
-            val libPath = filesDir.absolutePath + "/libs"
-            val soFile = File(libPath)
-            if (soFile.exists()) {
-                try {
-                    TinkerLoadLibrary.installNativeLibraryPath(classLoader, soFile)
-                    FrpclibInited = FileUtils.isFileExists(filesDir.absolutePath + "/libs/libgojni.so") && FRPC_LIB_VERSION == Frpclib.getVersion()
-                } catch (throwable: Throwable) {
-                    Log.e("APP", throwable.message.toString())
-                }
-            }
+            cleanupLegacyFrpcLibrary()
+            refreshRuntimeNetworkState()
 
             //启动前台服务
             val foregroundServiceIntent = Intent(this, ForegroundService::class.java)
@@ -164,14 +140,6 @@ class App : Application(), Configuration.Provider by Core {
                 startForegroundService(foregroundServiceIntent)
             } else {
                 startService(foregroundServiceIntent)
-            }
-
-            //启动HttpServer
-            //"校验签名"模式下密钥为空时拒绝自启，避免开机即处于未认证状态
-            if (HttpServerUtils.enableServerAutorun && (HttpServerUtils.safetyMeasures != 1 || HttpServerUtils.isSignKeyConfigured())) {
-                Intent(this, HttpServerService::class.java).also {
-                    startService(it)
-                }
             }
 
             //监听电量&充电状态变化
@@ -189,17 +157,45 @@ class App : Application(), Configuration.Provider by Core {
             }
             registerReceiver(networkReceiver, networkFilter)
 
-            //监听锁屏&解锁
-            val lockScreenReceiver = LockScreenReceiver()
-            val lockScreenFilter = IntentFilter().apply {
-                addAction(Intent.ACTION_SCREEN_OFF)
-                addAction(Intent.ACTION_SCREEN_ON)
-                addAction(Intent.ACTION_USER_PRESENT)
-            }
-            registerReceiver(lockScreenReceiver, lockScreenFilter)
         } catch (e: Exception) {
             e.printStackTrace()
             Log.e(TAG, "onCreate: $e")
+        }
+    }
+
+    /**
+     * Old releases downloaded Frpc's native library into app-private storage.
+     * The feature is removed; delete the leftover executable if present.
+     */
+    private fun cleanupLegacyFrpcLibrary() {
+        try {
+            val dir = File(filesDir, "libs")
+            val so = File(dir, "libgojni.so")
+            if (so.exists()) so.delete()
+            if (dir.exists() && dir.list().isNullOrEmpty()) dir.delete()
+        } catch (e: Exception) {
+            Log.e(TAG, "cleanupLegacyFrpcLibrary: ${e.message}")
+        }
+    }
+
+    private fun refreshRuntimeNetworkState() {
+        try {
+            val cm = getSystemService(ConnectivityManager::class.java)
+            val info = cm?.activeNetworkInfo
+            RuntimeState.networkState = when {
+                info == null || !info.isConnected -> 0
+                info.type == ConnectivityManager.TYPE_MOBILE -> 1
+                info.type == ConnectivityManager.TYPE_WIFI -> 2
+                else -> 3
+            }
+            val request = OneTimeWorkRequestBuilder<NetworkInfoWorker>().build()
+            WorkManager.getInstance(this).enqueueUniqueWork(
+                "refresh_runtime_network_state",
+                ExistingWorkPolicy.KEEP,
+                request
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "refreshRuntimeNetworkState: ${e.message}")
         }
     }
 
@@ -210,12 +206,10 @@ class App : Application(), Configuration.Provider by Core {
         Core.init(this)
         // 配置文件初始化
         SharedPreference.init(applicationContext)
-        // 服务端安全默认值迁移，必须早于任何服务端配置读取
-        SecurityDefaults.migrate()
         // X系列基础库初始化
         XBasicLibInit.init(this)
         // 资源框架就绪后再清理已删除增强功能留下的旧偏好键
-        SettingUtils.purgeRemovedEnhancementSettings()
+        SettingUtils.purgeRemovedSettings()
         // 初始化日志打印
         isDebug = SettingUtils.enableDebugMode
         Log.init(applicationContext)

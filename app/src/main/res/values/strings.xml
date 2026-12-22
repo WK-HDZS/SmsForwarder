@@ -58,8 +58,6 @@
     <string name="type_param_app">应用</string>
     <string name="status_param_option_enabled">已启用</string>
     <string name="status_param_option_disabled">已禁用</string>
-    <string name="enable">启用</string>
-    <string name="disable">禁用</string>
     <string name="sms_type_option_receive">接收</string>
     <string name="sms_type_option_send">发送</string>
     <string name="call_type_option_missed">未接来电</string>
@@ -69,8 +67,6 @@
     <string name="clone_type_option_offline">离线模式</string>
     <string name="app_type_option_user">用户应用</string>
     <string name="app_type_option_system">系统应用</string>
-    <string name="task_type_option_mine">我的任务</string>
-    <string name="task_type_option_fixed">任务中心</string>
 
     <string name="app_browser_name">通用浏览器</string>
     <string name="description_navigation_main">导航条</string>
@@ -85,11 +81,6 @@
     <string name="menu_rules_step">转发规则·第三步</string>
     <string name="menu_logs_step">转发日志·第四步</string>
 
-    <string name="menu_tasks">自动任务·快捷指令</string>
-    <string name="menu_server">主动控制·服务端</string>
-    <string name="menu_client">主动控制·客户端</string>
-    <string name="menu_frpc">内网穿透·Frpc</string>
-    <string name="menu_apps">应用列表·复制包名</string>
     <string name="menu_logcat">日志抓取·Logcat</string>
     <string name="menu_help">使用帮助</string>
     <string name="menu_about">关于软件</string>
@@ -97,10 +88,7 @@
     <string name="about_app_version">软件版本：%s</string>
     <string name="about_app_version_tips" formatted="false">版本名称：%s\n版本代码：%s\n构建时间：%s\nGit提交ID：%s</string>
     <string name="about_cache_size">缓存大小：%s</string>
-    <string name="about_frpc_version">Frpc版本：%s</string>
-    <string name="about_item_wechat_miniprogram" formatted="false">微信小程序</string>
     <string name="about_cache_purged">已清理缓存</string>
-    <string name="about_frpc_deleted">已删除动态库，重启APP以便生效！</string>
     <string name="about_copyright">© %1$s PPPSCN All rights reserved.</string>
     <string name="about_item_open_source">开源仓库</string>
     <string name="about_item_github">GitHub</string>
@@ -110,7 +98,6 @@
     <string name="url_project_gitee">https://gitee.com/pp/SmsForwarder</string>
     <string name="url_help">https://gitee.com/pp/SmsForwarder/wikis/pages</string>
     <string name="url_donation_link">https://gitee.com/pp/SmsForwarder.wiki/raw/master/%E6%89%93%E8%B5%8F%E5%90%8D%E5%8D%95.md</string>
-    <string name="url_wechat_miniprogram">https://gitee.com/pp/SmsForwarder/raw/main/pic/wechat_miniprogram.jpg</string>
     <string name="url_tips">https://gitee.com/pp/SmsForwarder.wiki/raw/master/tips.json</string>
 
     <string name="lab_yes">是</string>
@@ -146,19 +133,10 @@
 
     <!--Frpc-->
 
-    <string name="action_save">保存配置</string>
     <string name="action_back">返回编辑</string>
-    <string name="action_quit">放弃修改</string>
     <string name="action_test">测试规则</string>
-    <string name="title_save_config">保存Frpc配置</string>
-    <string name="tips_input_config_content">请输入配置内容</string>
-    <string name="tips_input_config_name">请输入配置名称</string>
     <string name="tipSaveSuccess">保存成功</string>
-    <string name="tipRestoreSuccess">还原成功</string>
-    <string name="noName">未命名</string>
     <string name="copySuccess">复制成功</string>
-    <string name="tipServiceRunning">Frpc内网穿透服务运行中</string>
-    <string name="tipWaitService">正在启动服务</string>
 
     <string name="app_name">短信转发器</string>
     <string name="notification_content">不仅只转发短信，备用机必备神器！\n免费开源，禁止贩卖！</string>
@@ -169,14 +147,9 @@
     <string name="save">保存</string>
     <string name="reset">重置</string>
     <string name="search">搜索</string>
-    <string name="submit">提交</string>
-    <string name="send">发送</string>
     <string name="test">测试</string>
-    <string name="confirm">确认</string>
     <string name="all">全部</string>
     <string name="select">选择</string>
-    <string name="clone">一键克隆</string>
-    <string name="clear_history">清空记录</string>
     <string name="app_rule">通知转发规则</string>
     <string name="call_rule">通话转发规则</string>
     <string name="sms_rule">短信转发规则</string>
@@ -202,12 +175,7 @@
     <string name="delete_rule_tips">删除转发规则后会级联删除其相关的转发日志的所有记录！\n\n确定删除该条规则?</string>
     <string name="delete_rule_toast">该条规则已经删除！</string>
     <string name="new_sender_first">请选择发送通道（若无，请先添加）</string>
-    <string name="new_rule_first">请选择转发规则（若无，请先添加）</string>
-    <string name="new_task_first">请选择自动任务（若无，请先添加）</string>
     <string name="add_sender_first">请先去设置发送通道页面添加</string>
-    <string name="add_rule_first">请先去设置转发规则页面添加</string>
-    <string name="add_frpc_first">请先去设置Frpc页面添加</string>
-    <string name="add_task_first">请先去设置自动任务页面添加</string>
     <string name="rule_title">规则别名</string>
     <string name="rule_title_tips">可选, 例: 快递验证码转发到钉钉</string>
     <string name="select_sender">发送通道</string>
@@ -403,23 +371,14 @@
     <string name="mqtt">MQTT</string>
     <string name="ssl">SSL</string>
     <!--CloneActivity-->
-    <string name="operating_instruction">严正声明：\n该功能仅限个人新旧手机切换使用，用于非法用途后果自负！\n\n操作说明：\n1.新旧手机连接同一个WiFi网络(禁用AP隔离)，如需穿透内网请先配置Frpc\n2.【二选一】旧手机点【推送】按钮，将本机的配置推送到服务端\n3.【二选一】新手机点【拉取】按钮，将拉取服务端的配置到本机\n\n注意事项：\n1.客户端与服务端的APP版本必须一致，才能克隆!\n2.导入成功后，发送通道、转发规则将完全被覆盖，清空历史记录！\n3.主动请求、保活措施、个性设置不在克隆范围\n4.导入成功后，务必再次进入【通用设置】开关一次你需要的功能！(或去系统设置手动授权权限)</string>
     <string name="operating_instruction_offline">严正声明：\n该功能仅限个人新旧手机切换使用，用于非法用途后果自负！\n\n注意事项：\n1.导出方与导入方的APP版本必须一致，才能一键克隆!\n2.新手机导入成功后，发送通道、转发规则将完全被覆盖，清空历史记录！\n3.主动请求、保活措施、个性设置不在克隆范围\n4.导入成功后，务必再次进入【通用设置】开关一次你需要的功能！(或去系统设置手动授权权限)</string>
-    <string name="push">推送</string>
-    <string name="pull">拉取</string>
-    <string name="stop">停止</string>
     <string name="export">导出</string>
     <string name="imports">导入</string>
-    <string name="old_mobile_phone">我是旧手机</string>
-    <string name="new_mobile_phone">我是新手机</string>
     <string name="server_ip">服务端IP：</string>
     <string name="server_port">端口：</string>
     <string name="invalid_ip">请输入合法的IP或域名</string>
     <string name="invalid_mqtt_message_topic">请输入合法的输入/输出信息主题</string>
     <string name="invalid_port">请输入合法的端口号</string>
-    <string name="no_network">没有网络</string>
-    <string name="appicon">应用图标</string>
-    <string name="tips_get_installed_apps">请先授予获取应用列表权限</string>
     <string name="tips_notification">请先授予发送通知权限，有利于《短信转发器》保活！</string>
     <string name="tips_notification_listener">请先授予《短信转发器》通知使用权，否则无法转发APP通知，已经自动关闭转发!</string>
     <string name="pushplus_website">官网地址</string>
@@ -510,7 +469,6 @@
     <string name="custom_settings">个性设置</string>
     <string name="custom_settings_tips">请手动填写备注 或 点击刷新按钮自动获取</string>
     <string name="times">次</string>
-    <string name="interval">间隔</string>
     <string name="interval_label">递增间隔</string>
     <string name="timeout_label">单次超时</string>
     <string name="seconds">秒</string>
@@ -519,8 +477,6 @@
     <string name="test_sender_sms">【%s】恭喜您，该发送通道测试成功，请继续添加转发规则！</string>
     <string name="test_sender_name">测试通道</string>
     <string name="test_sim_info" tools:ignore="Typos">SIM1_测试运营商_18888888888</string>
-    <string name="keep_reminding">持续提醒</string>
-    <string name="keep_reminding_tips">超过预设值之后，每次电量变化继续触发</string>
     <string name="resend">重发消息</string>
     <string name="rematch">重新匹配规则</string>
     <string name="from">来源：</string>
@@ -530,7 +486,6 @@
     <string name="rule">规则：</string>
     <string name="time">时间：</string>
     <string name="result">转发结果：</string>
-    <string name="original_result">原转发状态：</string>
     <string name="forward_status">状态：</string>
     <string name="success">成功</string>
     <string name="failed">失败</string>
@@ -555,7 +510,6 @@
     <string name="rule_endwith">结尾是</string>
     <string name="rule_notcontain">不包含</string>
     <string name="rule_regex">正则匹配</string>
-    <string name="package_name_copied">已复制包名：</string>
     <string name="enable_phone_fw_tips">必须选择一个通话类型，才能开启通话记录转发！</string>
     <string name="tips_compatible_solution">兼容方案</string>
     <string name="contact">通讯录名：</string>
@@ -568,12 +522,7 @@
     <string name="TelegramChatIdTips">请按照wiki中的步骤获取</string>
     <string name="TelegramMessageThreadIdTips">可选，请按照wiki中的步骤获取</string>
     <string name="tips_backup_path">备份文件存放路径：</string>
-    <string name="frpc_name">配置名称</string>
-    <string name="frpc_autorun">开机自启</string>
 
-    <string name="http_server">HttpServer</string>
-    <string name="start_server">启动服务</string>
-    <string name="stop_server">停止服务</string>
 
     <string name="yes">Yes</string>
     <string name="no">No</string>
@@ -585,7 +534,6 @@
     <string name="join_preview_program">加入SmsF预览体验计划</string>
     <string name="join_preview_program_tips">检查SmsF每周构建版更新，率先体验新功能与Bug修复</string>
     <string name="clear_cache">清理缓存</string>
-    <string name="delete_frpc">删除动态库</string>
 
     <string name="sender_name_status">通道名称/状态</string>
 
@@ -670,10 +618,7 @@
     <string name="feishu_at_open_ids">@ 指定人 (open_id 或 user_id)</string>
     <string name="feishu_at_open_ids_tip">填写用户的 open_id 或 user_id，多个用英文逗号分隔，留空则不@</string>
     <string name="pushplus_token_hint">请前往对应的官网地址获取</string>
-    <string name="choose_rule">下拉选择，关键字模糊匹配</string>
     <string name="choose_sender">下拉选择，关键字模糊匹配</string>
-    <string name="choose_frpc">下拉选择，关键字模糊匹配</string>
-    <string name="choose_task">下拉选择，关键字模糊匹配</string>
     <string name="choose_app">已装APP列表</string>
     <string name="choose_app_hint">下拉选择获取包名，关键字模糊匹配APP名称</string>
     <string name="regex_multi_match" tools:ignore="TypographyDashes">^\\s*(并且|或者)\\s(是|不是)\\s(手机号|APP包名|短信内容|通知内容|通知标题|卡槽信息|通话类型|UID)\\s(相等|包含|不包含|开头|结尾|正则匹配)\\s(.*)$</string>
@@ -688,9 +633,6 @@
     <string name="request_failed">请求失败：</string>
     <string name="request_failed_tips">请求失败：%s</string>
     <string name="no_sms_sending_permission">没有短信发送权限</string>
-    <string name="frpclib_download_title">缺少 FrpcLib v%s 动态库</string>
-    <string name="frpclib_download_content">正在下载中，请稍后……</string>
-    <string name="frpclib_version_mismatch">FrpcLib 版本不匹配</string>
     <string name="page_not_found">页面未找到！</string>
     <string name="data_error">数据出错！</string>
     <string name="cannot_open_with_browser">Can\'t open with browser</string>
@@ -729,65 +671,9 @@
     <string name="auto_start_samsung"><![CDATA[三星手机：自动运行应用程序 -> 打开应用开关 -> 电池管理 -> 未监视的应用程序 -> 添加应用]]></string>
     <string name="auto_start_letv"><![CDATA[乐视手机：自启动管理 -> 允许应用自启动]]></string>
     <string name="auto_start_smartisan"><![CDATA[锤子手机：权限管理 -> 自启动权限管理 -> 点击应用 -> 允许被系统启动]]></string>
-    <string name="need_to_restart">需要手动重新启动APP，才能生效该配置项</string>
 
-    <string name="http_server_running">HttpServer运行中，监听：%1$s:%2$d</string>
-    <string name="http_server_stopped">HttpServer已停止</string>
-    <string name="http_server_no_security_warning">安全警告：HTTP 服务端未设置安全措施</string>
-    <string name="local_ip_only">仅本地 IP</string>
-    <string name="listen_ip">监听IP</string>
-    <string name="listen_ip_invalid">监听 IP 地址格式错误</string>
-    <string name="listen_ip_risk_title">确认对外监听</string>
-    <string name="listen_ip_risk_message">当前未设置安全措施。监听 0.0.0.0 会允许同一网络中的其他设备访问 HTTP 服务，可能导致短信、联系人和配置泄露。是否继续？</string>
-    <string name="clone_encryption_required">仅支持 RSA 或 SM4 加密模式</string>
-    <string name="server_settings">服务端设置</string>
-    <string name="server_settings_tips">建议启用签名设置、点击“随机”自动生成并复制到剪贴板</string>
-    <string name="copy" tools:ignore="PrivateResource">复制</string>
-    <string name="random">随机生成</string>
-    <string name="sign_key">签名密钥</string>
-    <string name="rsa_key_tips">已生成公私钥对，并复制公钥到剪贴板</string>
-    <string name="rsa_key_tips2">已复制公钥到剪贴板</string>
-    <string name="sign_key_tips">已生成密钥，并复制到剪贴板</string>
-    <string name="enable_function">启用功能</string>
-    <string name="disable_function">禁用功能</string>
-    <string name="enable_function_tips">按需选择您要启用远程控制的功能</string>
     <string name="api_clone">一键换新机</string>
-    <string name="api_clone_tips">一键克隆本机的通用配置、发送通道、转发规则到新机器</string>
-    <string name="api_sms_send">远程发短信</string>
-    <string name="api_sms_send_tips">非免费短信，短信资费以您的手机套餐为准</string>
-    <string name="api_sms_query">远程查短信</string>
-    <string name="api_sms_query_tips">远程查短信记录，作为短信转发功能的补充</string>
-    <string name="api_call_query">远程查通话</string>
-    <string name="api_call_query_tips">远程查通话记录，包括来电、去电、未接电话</string>
-    <string name="api_contact_query">远程查话簿</string>
-    <string name="api_contact_query_tips">远程查联系人列表</string>
-    <string name="api_contact_add">远程加话簿</string>
-    <string name="api_contact_add_tips">远程添加联系人</string>
-    <string name="api_battery_query">远程查电量</string>
-    <string name="api_battery_query_tips">远程查询手机电量与电池状态</string>
-    <string name="api_wol">远程WOL</string>
-    <string name="api_wol_tips">远程打开启用LAN唤醒功能(Wake-On-LAN)的设备</string>
-    <string name="api_config_query">远程查配置</string>
-    <string name="api_config_query_tips">远程查询服务端的接口开关与安全措施，客户端连接测试与一键克隆需要先开启</string>
-    <string name="sign_key_required">「校验签名」模式下签名密钥不能为空</string>
-    <string name="sign_key_required_tips">已自动生成并填充签名密钥</string>
-    <string name="client_sign_key_required">请先填写与服务端一致的签名密钥</string>
-    <string name="safety_measures_mismatch">客户端与服务端的安全措施不一致</string>
 
-    <string name="sim_slot">发送卡槽</string>
-    <string name="display_name">姓名</string>
-    <string name="display_name_hint">选填，通讯录显示名称</string>
-    <string name="phone_numbers">手机号码</string>
-    <string name="phone_numbers_hint">必填，多个手机号用半角分号分隔</string>
-    <string name="phone_numbers_error">手机号码格式错误，例：15888888888;19999999999</string>
-    <string name="phone_numbers_regex">^(\\+?\\d{3,20})(;\\+?\\d{3,20})*$</string>
-    <string name="phone_numbers_with_tag_hint">必填，多个手机号或标签用半角分号分隔</string>
-    <string name="phone_numbers_with_tag_error">手机号码格式错误，例：15888888888;{{FROM}};{{SMS###\s*SMS,{([^}]+)},{([^}]+)}\s*===$1}}</string>
-    <string name="phone_numbers_with_tag_regex">^((\\+?\\d{3,20})|\\{\\{([^#]+)(?:###([^=]+)===(.*?))?\\}\\})(;((\\+?\\d{3,20})|\\{\\{([^#]+)(?:###([^=]+)===(.*?))?\\}\\}))*$</string>
-    <string name="msg_content">短信内容</string>
-    <string name="msg_content_hint">必填，70个字符内算一条，超过70个字符，每增加64字符累加1条</string>
-    <string name="msg_content_error">短信内容不能为空，最多390字符（6条短信）</string>
-    <string name="msg_content_regex">^.{1,390}$</string>
 
     <string name="battery_unknown">未知</string>
     <string name="battery_unlimited">不限</string>
@@ -809,326 +695,71 @@
     <string name="battery_voltage">当前电压：%s</string>
     <string name="battery_temperature">当前温度：%s</string>
     <string name="battery_status">电池状态：%s</string>
-    <string name="battery_status_title">电池状态</string>
     <string name="battery_health">健康度：%s</string>
     <string name="battery_plugged">充电器：%s</string>
-    <string name="battery_plugged_title">充电器</string>
-    <string name="battery_voltage_title">电池电压（mV）</string>
-    <string name="battery_temperature_title">电池温度（℃）</string>
-    <string name="battery_health_title">电池健康度</string>
-    <string name="battery_health_changed">，【电池健康度】发生变化：</string>
-    <string name="battery_voltage_range_error">最低电压不能大于最高电压</string>
-    <string name="battery_temperature_range_error">最低温度不能大于最高温度</string>
-    <string name="condition_match_type_title">条件组合方式</string>
-    <string name="condition_match_all">全部满足</string>
-    <string name="condition_match_any">任一满足</string>
 
-    <string name="server_history">历史记录</string>
-    <string name="server_test">登录服务</string>
-    <string name="invalid_service_address">无效的服务地址！\n格式：http://127.0.0.1:5000 或 https://smsf.demo.com</string>
-    <string name="click_test_button_first">请先点击【登录服务】按钮，获取服务端已启用的功能列表</string>
-    <string name="disabled_on_the_server">服务端禁用此功能</string>
-    <string name="frpc_failed_to_run">Frpc运行失败</string>
-    <string name="successfully_deleted">删除成功</string>
     <string name="sender_disabled_tips">【注意】该发送通道已经禁用，其关联的规则即便匹配上也不会发送！</string>
     <string name="sender_contains_tips">【注意】该发送通道已经在列表中，无需重复添加！</string>
-    <string name="rule_contains_tips">【注意】该转发规则已经在列表中，无需重复添加！</string>
-    <string name="frpc_contains_tips">【注意】该Frpc已经在列表中，无需重复添加！</string>
-    <string name="task_contains_tips">【注意】该自动任务已经在列表中，无需重复添加！</string>
-    <string name="local_call">本地呼叫：</string>
-    <string name="remote_sms">远程发短信：</string>
-    <string name="clear">清除</string>
     <string name="storage_permission_tips">未授权储存权限，该功能无法使用！</string>
-    <string name="write_settings_permission_tips">未授权修改系统设置权限，该功能无法使用！</string>
     <string name="contact_info" formatted="false">姓名：%s\n号码：%s</string>
     <string name="card_slot_does_not_match">卡槽未匹配中规则</string>
     <string name="unmatched_rule">未匹配中规则</string>
-    <string name="matched_rule">匹配中规则</string>
-    <string name="copied_to_clipboard">已复制到剪贴板:\n%s</string>
-    <string name="search_keyword">搜索关键字: %s</string>
     <string name="export_succeeded">导出配置成功！</string>
     <string name="export_failed">导出失败，请检查写入权限！</string>
-    <string name="export_failed_tips">导出失败: %s</string>
     <string name="import_failed">导入失败：请检查是否有外部存储访问权限！</string>
     <string name="import_failed_file_not_exist">导入失败：本地备份文件不存在！</string>
     <string name="import_succeeded">导入配置成功！\n需要重启APP以便生效！\n重启后请再次核对所有配置项！</string>
-    <string name="import_failed_tips">导入失败: %s</string>
-    <string name="restore_failed">还原失败</string>
-    <string name="below_level_min">【电量预警】已低于电量预警下限，请及时充电！%s</string>
-    <string name="over_level_max">【电量预警】已高于电量预警上限，请拔掉充电器！%s</string>
-    <string name="reach_level_min">【电量预警】已达到电量预警下限，请及时充电！%s</string>
-    <string name="reach_level_max">【电量预警】已达到电量预警上限，请拔掉充电器！%s</string>
-    <string name="battery_status_changed">【充电状态】发生变化：</string>
-    <string name="battery_status_required">至少选择一个充电状态</string>
     <string name="no_indentation_allowed_on_the_first_line">第一行不允许缩进</string>
-    <string name="sign_required">服务端启用签名密钥，sign节点必传</string>
-    <string name="timestamp_required">服务端启用签名密钥，timestamp节点必传</string>
-    <string name="sign_verify_failed">签名校验失败</string>
     <string name="version_code_required">version_code节点必传</string>
     <string name="inconsistent_version">客户端与服务端的App版本不一致</string>
-    <string name="timestamp_verify_failed" formatted="false">timestamp校验失败，与服务器时间(%s)误差不能超过%s秒(diffTime=%s)</string>
 
     <string name="main_title">主标题</string>
     <string name="subtitle">副标题</string>
     <string name="logs_keyword_hint">输入关键字模糊匹配</string>
-    <string name="sms_keyword_hint">输入关键字模糊匹配短信内容</string>
-    <string name="contact_keyword_hint">纯数字匹配号码/非数字匹配姓名</string>
-    <string name="call_keyword_hint">输入关键字模糊匹配手机号码</string>
-    <string name="server_settings_tips2">按照主动控制·服务端的配置填写以下项目</string>
-    <string name="service_address">服务地址</string>
-    <string name="service_address_hint">例如：http://127.0.0.1:5000</string>
-    <string name="features_list">功能列表</string>
-    <string name="pure_client_mode">纯客户端模式</string>
-    <string name="pure_client_mode_tips">启动APP时直接进入主动控制·客户端</string>
-    <string name="exit_pure_client_mode">退出纯客户端模式</string>
-    <string name="enabling_pure_client_mode">是否立即退出App，并手动启动以生效纯客户端模式？</string>
-    <string name="pure_task_mode">纯自动任务模式</string>
-    <string name="pure_task_mode_tips">启动APP时直接进入自动任务</string>
     <string name="debug_mode">开启调试模式</string>
     <string name="debug_mode_tips">将Log.*写入文件，以便排查问题；可导出到下载目录</string>
-    <string name="no_server_history">暂无历史记录，接口测试通过后自动加入</string>
-    <string name="download_frpc_tips">是否立即下载，并重启加载？</string>
-    <string name="download_frpc_tips2">下载成功，是否立即重启加载？</string>
     <string name="appkey">AppKey</string>
     <string name="appsecret">AppSecret</string>
     <string name="sampleText">文本类型</string>
     <string name="sampleMarkdown">Markdown类型</string>
-    <string name="ip_hint">可选，内网广播地址，例如：192.168.1.255</string>
-    <string name="ip_error">IP地址格式错误，例如：192.168.168.168</string>
-    <string name="ip_regex" tools:ignore="TypographyDashes">^((\\d|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-5])\.){3}(\\d|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-5])$</string>
-    <string name="mac_hint">必填，例如：AA:BB:CC:DD:EE:FF</string>
-    <string name="mac_error">格式错误，例如：AA:BB:CC:DD:EE:FF</string>
-    <string name="mac_regex" tools:ignore="TypographyDashes">^((([a-fA-F0-9]{2}:){5})|(([a-fA-F0-9]{2}-){5}))[a-fA-F0-9]{2}$</string>
-    <string name="broadcast_address">内网广播地址</string>
-    <string name="mac">网卡MAC</string>
-    <string name="wol_port_hint">可选，WOL一般透过端口7或端口9进行发送</string>
-    <string name="wol_port_error">端口号取值范围：1~65535</string>
-    <string name="wol_port_regex" tools:ignore="TypographyDashes">^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$</string>
-    <string name="select_directory">选择目录</string>
     <string name="select_file">选择文件</string>
-    <string name="web_client">Web客户端</string>
-    <string name="restarting_httpserver">正在重启HttpServer</string>
-    <string name="download_first">请先下载Web客户端并解压到：\n%s</string>
-    <string name="download_music_first">请先下载音乐文件到：\n%s</string>
     <string name="download_certificate_first">请先下载证书文件到：\n%s</string>
     <string name="root_directory">根目录：\n%s</string>
-    <string name="select_web_client_directory">选择Web客户端目录</string>
     <string name="invalid_feishu_app_parameter">AppId/AppSecret/UserId都不能为空</string>
     <string name="app_id">App ID</string>
     <string name="app_secret">App Secret</string>
     <string name="user_id">User ID</string>
-    <string name="safety_measures">安全措施</string>
-    <string name="safety_measures_tips">客户端与服务端必须一致，强烈建议公网访问时启用加密</string>
-    <string name="server_safety_measures_tips">未设置安全措施时，强制开启“仅本地 IP”</string>
-    <string name="safety_measures_none">不需要</string>
-    <string name="safety_measures_sign">校验签名</string>
-    <string name="safety_measures_rsa">RSA加密</string>
-    <string name="safety_measures_sm4">SM4加密</string>
-    <string name="web_path_tips">参见 Github Wiki，下载到 Download 目录</string>
-    <string name="time_tolerance">客户端与服务端时间容差</string>
-    <string name="time_tolerance_tips">尽量缩短时间容差，避免请求重放攻击</string>
-    <string name="private_key">RSA私钥</string>
-    <string name="private_key_tips">RSA私钥用在服务端：服务端应答报文私钥加密，客户端公钥解密</string>
-    <string name="generate_key">生成密钥</string>
-    <string name="public_key">RSA公钥</string>
-    <string name="public_key_tips">RSA公钥用在客户端：客户端请求报文公钥加密，服务端私钥解密</string>
-    <string name="copy_public_key">复制公钥</string>
-    <string name="sm4_key">SM4密钥</string>
-    <string name="sm4_key_tips">客户端/服务端交互采用SM4加解密</string>
 
     <string name="sender_disabled">发送通道已禁用</string>
     <string name="unknown_sender">未知发送通道</string>
-    <string name="network_type">网络类型</string>
     <string name="loading_app_list">努力加载应用列表中，请稍候…</string>
 
-    <string name="carrier_name">运营商名</string>
-    <string name="sim_slot_index">卡槽索引</string>
-    <string name="data_sim_index">数据卡槽</string>
-    <string name="number">手机号码</string>
-    <string name="country_iso">国家代码</string>
-    <string name="subscription_id">订阅标识</string>
 
-    <string name="net_mobile">移动网络</string>
-    <string name="net_wifi">WiFi</string>
-    <string name="net_ethernet">有线网络</string>
-    <string name="net_unknown">未知网络</string>
-    <string name="network_state">网络状态：%s</string>
-    <string name="wifi_ssid">WiFi名称</string>
-    <string name="wifi_ssid_hint">留空则不判断连接的WiFi-SSID</string>
-    <string name="ipv4">IPv4</string>
-    <string name="ipv6">IPv6</string>
 
     <string name="uid">UID</string>
 
 
-    <string name="task_name_status">任务名称/状态</string>
-    <string name="task_conditions">如果</string>
-    <string name="task_conditions_tips">由第一个条件触发，其他条件作为判断</string>
-    <string name="task_actions">就执行</string>
-    <string name="task_actions_tips">允许添加多个执行动作，执行结果互不干扰</string>
-    <string name="add_task">新建任务</string>
-    <string name="edit_task">编辑任务</string>
-    <string name="clone_task">克隆任务</string>
-    <string name="delete_task_title">删除任务操作确认</string>
-    <string name="delete_task_tips">删除任务操作确认</string>
-    <string name="delete_task_toast">删除任务操作确认</string>
-    <string name="add_condition">添加条件</string>
-    <string name="add_condition_tips" tools:ignore="StringFormatCount">例如：如果电量低于20%时</string>
-    <string name="add_action">添加动作</string>
-    <string name="add_action_tips">例如：禁用所有转发通道</string>
 
-    <string name="select_task_trigger">请选择触发条件</string>
-    <string name="select_task_condition">请选择附加条件</string>
-    <string name="select_task_action">请选择动作</string>
     <string name="bottom_sheet_close">关  闭</string>
-    <string name="task_cron">定时任务</string>
-    <string name="task_cron_tips">采用 Quartz Cron 表达式</string>
-    <string name="task_network">网络状态</string>
-    <string name="task_network_tips">当网络状态改变时触发</string>
-    <string name="task_sim">SIM卡状态</string>
-    <string name="task_sim_tips">当SIM卡状态改变时触发</string>
-    <string name="task_battery">电量使用</string>
-    <string name="task_battery_tips">当剩余电量满足条件时触发</string>
-    <string name="task_charge">充电状态</string>
-    <string name="task_charge_tips">当充电状态满足条件时触发</string>
-    <string name="task_lock_screen">锁屏解锁</string>
-    <string name="task_lock_screen_tips">在屏幕锁定或解锁后立即或指定时间触发</string>
-    <string name="task_sms">短信广播</string>
     <string name="task_sms_when">接收到%s短信广播</string>
-    <string name="task_call">通话广播</string>
     <string name="task_call_when">接收到%s通话广播</string>
-    <string name="task_app">APP通知</string>
     <string name="task_app_when">接收到APP通知</string>
-    <string name="task_sendsms">发送短信</string>
-    <string name="task_notification">推送通知</string>
-    <string name="task_frpc">启停Frpc</string>
-    <string name="task_frpc_tips">控制内网穿透·FRPC的启动/停止</string>
-    <string name="task_http_server">启停HttpServer</string>
-    <string name="task_http_server_tips">控制HttpServer的启动/停止，并支持启用/禁用功能</string>
-    <string name="task_cleaner">清理日志</string>
-    <string name="task_cleaner_tips">批量删除N天前的转发记录、删除缓存等</string>
-    <string name="task_cleaner_desc">批量删除 %s 天前的转发记录、删除缓存等</string>
-    <string name="task_settings">通用设置</string>
-    <string name="task_settings_tips">控制【通用设置】的配置开关</string>
-    <string name="task_rule">启停规则</string>
-    <string name="task_rule_tips">控制【转发规则】的启用/禁用</string>
-    <string name="task_sender">启停通道</string>
-    <string name="task_sender_tips">控制【发送通道】的启用/禁用</string>
-    <string name="task_alarm">警报提醒</string>
-    <string name="task_alarm_tips">播放音乐/振动手机提醒</string>
-    <string name="task_resend">重发消息</string>
-    <string name="task_resend_tips">自动重发N小时以来的转发记录，0=全部</string>
-    <string name="task_resend_desc" formatted="false">自动重发%s小时以来%s的转发记录</string>
-    <string name="task_resend_error">必须至少选择一个【原转发状态】</string>
-    <string name="task_task">启停任务</string>
-    <string name="task_task_tips">控制【自动任务】的启用/禁用</string>
-    <string name="task_wol">远程唤醒</string>
-    <string name="task_wol_tips">发送WOL魔术包唤醒局域网设备</string>
-    <string name="wol_description">唤醒设备 %s</string>
-    <string name="wol_method">唤醒方式</string>
-    <string name="wol_method_local_api">通过本地服务API(需开启服务端WOL功能)</string>
-    <string name="wol_method_magic_packet">直接发送幻数据包(无需开启服务端)</string>
 
-    <string name="second">秒</string>
-    <string name="minute">分</string>
-    <string name="hour">时</string>
-    <string name="day">日</string>
-    <string name="month">月</string>
-    <string name="week">周</string>
-    <string name="year">年</string>
-    <string name="every_second">每秒钟</string>
-    <string name="every_minute">每分钟</string>
-    <string name="every_hour">每小时</string>
-    <string name="every_day">每日</string>
-    <string name="every_month">每月</string>
-    <string name="every_week">每周</string>
-    <string name="every_year">每年</string>
-    <string name="cyclic">周期</string>
-    <string name="cyclic_from">从</string>
-    <string name="cyclic_from_week">从星期</string>
     <string name="cyclic_to">到</string>
-    <string name="start">起始</string>
     <string name="start_time">起始时间</string>
-    <string name="end">结束</string>
     <string name="end_time">结束时间</string>
-    <string name="interval_seconds_1">从</string>
-    <string name="interval_seconds_2">秒开始，每</string>
-    <string name="interval_seconds_3">秒钟执行一次</string>
-    <string name="interval_minutes_1">从</string>
-    <string name="interval_minutes_2">分开始，每隔</string>
-    <string name="interval_minutes_3">分钟执行一次</string>
-    <string name="interval_hours_1">从</string>
-    <string name="interval_hours_2">时开始，每隔</string>
-    <string name="interval_hours_3">小时执行一次</string>
-    <string name="interval_days_1">从</string>
-    <string name="interval_days_2">日开始，每隔</string>
-    <string name="interval_days_3">天执行一次</string>
-    <string name="interval_months_1">从</string>
-    <string name="interval_months_2">月开始，每隔</string>
-    <string name="interval_months_3">月执行一次</string>
-    <string name="interval_years_1">从</string>
-    <string name="interval_years_2">年开始，每隔</string>
-    <string name="interval_years_3">年执行一次</string>
-    <string name="assigned">指定</string>
-    <string name="not_assigned">不指定</string>
-    <string name="recent_day">最近工作日</string>
-    <string name="recent_day_1">每月</string>
-    <string name="recent_day_2">号最近的那个工作日</string>
-    <string name="last_day_of_month">本月最后一天</string>
-    <string name="last_day_of_month_recent_day">本月最后一个工作日</string>
-    <string name="weeks_of_week_1">第</string>
-    <string name="weeks_of_week_2">周的星期</string>
-    <string name="last_week_of_month">本月最后</string>
-    <string name="last_week_of_month_1">本月最后一个星期</string>
-    <string name="last_week_of_month_2" />
-    <string name="cron_expression_check">Cron表达式测试结果</string>
-    <string name="invalid_cron_expression">Cron表达式无效：\n%s</string>
-    <string name="next_execution_times" formatted="false">最近 %s 次运行时间：\n%s</string>
 
-    <string name="send_sms_to" formatted="false">通过卡槽 SIM-%s 发送短信到：\n%s</string>
-    <string name="discharged_to">放电到指定电量</string>
-    <string name="charged_to">充电到指定电量</string>
-    <string name="battery_discharged_to">电池放电低到%s%%</string>
-    <string name="battery_discharged_below">电池放电低于%s%%, 持续提醒</string>
-    <string name="battery_charged_to">电池充电达到%s%%</string>
-    <string name="battery_charged_above">电池充电高于%s%%, 持续提醒</string>
 
-    <string name="sim_state">SIM卡状态：%s</string>
-    <string name="sim_state_absent">被移除</string>
-    <string name="sim_state_ready">已就绪</string>
-    <string name="sim_state_unknown">未知</string>
 
     <string name="sim_any">不限卡槽</string>
     <string name="sim_1">SIM-1</string>
     <string name="sim_2">SIM-2</string>
 
-    <string name="time_after_screen_off">屏幕息屏后多长时间(分钟)</string>
-    <string name="time_after_screen_off_description">屏幕息屏%s后</string>
-    <string name="time_after_screen_on">屏幕开屏后多长时间(分钟)</string>
-    <string name="time_after_screen_on_description">屏幕开屏%s后</string>
-    <string name="time_after_screen_locked">屏幕锁定后多长时间(分钟)</string>
-    <string name="time_after_screen_locked_description">屏幕锁定%s后</string>
-    <string name="time_after_screen_unlocked">屏幕解锁后多长时间(分钟)</string>
-    <string name="time_after_screen_unlocked_description">屏幕解锁%s后</string>
-    <string name="duration_minute">%s分钟</string>
 
-    <string name="condition_already_exists">已添加过该类型条件</string>
-    <string name="condition_unsupported">该条件已停用，请删除后重新选择</string>
-    <string name="wifi_ssid_location_permission_tips">读取 Wi-Fi 名称需要授予定位权限；未授权时无法匹配 Wi-Fi SSID</string>
-    <string name="action_already_exists">已添加过该类型动作</string>
-    <string name="only_one_msg_condition">短信广播/通话广播/APP通知 类型条件互斥</string>
-    <string name="msg_condition_must_be_trigger">短信广播/通话广播/APP通知 类型条件只能作为触发条件</string>
 
-    <string name="specified_uid">指定配置</string>
-    <string name="specified_rule">指定规则</string>
-    <string name="specified_sender">指定通道</string>
-    <string name="specified_task">指定任务</string>
 
     <string name="log_export_failed">导出日志失败！</string>
     <string name="log_export_success">导出日志成功！存放路径：</string>
-    <string name="all_auto_started_frpc">所有自启动的Frpc</string>
-    <string name="specified_frpc">指定的Frpc</string>
-    <string name="successful_execution">执行成功：%s</string>
 
     <string name="enable_accessibility_service">启用无障碍服务</string>
     <string name="assists_description">实现自动确认发送短信与APP后台保活</string>
@@ -1137,36 +768,9 @@
     <string name="union_id">Union ID</string>
     <string name="chat_id">Chat ID</string>
     <string name="receive_id">消息接收者ID</string>
-    <string name="task_condition_check_again">延迟执行时再次校验</string>
-    <string name="task_condition_check_again_tips">作为触发条件时，在延迟执行动作时再次校验是否满足</string>
 
-    <string name="start_alarm">启动警报</string>
-    <string name="stop_alarm">停止警报</string>
-    <string name="alarm_play_settings">播放音乐</string>
-    <string name="alarm_music">指定音乐</string>
-    <string name="alarm_music_tips">可选，下载 mp3/ogg/wav 到 Download 目录</string>
-    <string name="alarm_volume">播放音量</string>
-    <string name="alarm_play_times">播放次数(0=无限)</string>
-    <string name="alarm_vibrate_settings">振动手机</string>
-    <string name="alarm_repeat_times">重复次数(0=无限)</string>
-    <string name="alarm_vibration_effect">振动效果</string>
-    <string name="alarm_vibration_effect_tips">语法：=[强振动], -[弱震动], _[不振动], 每次100ms</string>
-    <string name="alarm_vibration_effect_1">强振动 100ms</string>
-    <string name="alarm_vibration_effect_2">弱振动 100ms</string>
-    <string name="alarm_vibration_effect_3">不振动 100ms</string>
-    <string name="alarm_flash_settings">闪烁手机</string>
-    <string name="alarm_flash_effect">闪光效果</string>
-    <string name="alarm_flash_effect_tips">语法：1或X[开启闪光灯], 0或O[关闭闪光灯], 每次100ms</string>
-    <string name="alarm_flash_effect_1">开启闪光灯 100ms</string>
-    <string name="alarm_flash_effect_2">关闭闪光灯 100ms</string>
-    <string name="alarm_settings_error">播放音乐/振动手机/闪烁手机必须至少开启一个</string>
 
     <string name="invalid_tag" formatted="false">%s 标签无效：%s</string>
-    <string name="invalid_task_name">请输入任务名称</string>
-    <string name="invalid_conditions">请添加触发条件</string>
-    <string name="invalid_actions">请添加执行动作</string>
-    <string name="invalid_cron">请设置定时任务的时间</string>
-    <string name="invalid_proxy_host">代理服务器主机名解析失败：proxyHost=%s</string>
 
     <string name="auto_start_redmi"><![CDATA[红米手机：授权管理 -> 自启动管理 -> 允许应用自启动]]></string>
 </resources>

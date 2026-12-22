@@ -12,7 +12,7 @@ import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.SettingUtils.Companion.enableSmsTemplate
 import cn.ppps.forwarder.utils.SettingUtils.Companion.extraDeviceMark
 import cn.ppps.forwarder.utils.SettingUtils.Companion.smsTemplate
-import cn.ppps.forwarder.utils.task.TaskUtils
+import cn.ppps.forwarder.utils.RuntimeState
 import cn.ppps.forwarder.utils.template.TemplateRenderBridge
 import cn.ppps.forwarder.utils.template.TemplateTagValue
 import com.google.gson.Gson
@@ -138,17 +138,17 @@ data class MsgInfo(
         add(R.string.tag_device_name, extraDeviceMark.trim())
         add(R.string.tag_app_version, AppUtils.getAppVersionName())
         add(R.string.tag_call_type, CALL_TYPE_MAP[callType.toString()] ?: getString(R.string.unknown_call))
-        add(R.string.tag_ipv4, TaskUtils.ipv4)
-        add(R.string.tag_ipv6, TaskUtils.ipv6)
-        add(R.string.tag_ip_list, TaskUtils.ipList)
-        add(R.string.tag_battery_pct, "%.0f%%".format(TaskUtils.batteryPct))
-        add(R.string.tag_battery_status, BatteryUtils.getStatus(TaskUtils.batteryStatus))
-        add(R.string.tag_battery_plugged, BatteryUtils.getPlugged(TaskUtils.batteryPlugged))
-        add(R.string.tag_battery_info, TaskUtils.batteryInfo)
+        add(R.string.tag_ipv4, RuntimeState.ipv4)
+        add(R.string.tag_ipv6, RuntimeState.ipv6)
+        add(R.string.tag_ip_list, RuntimeState.ipList)
+        add(R.string.tag_battery_pct, "%.0f%%".format(RuntimeState.batteryPct))
+        add(R.string.tag_battery_status, BatteryUtils.getStatus(RuntimeState.batteryStatus))
+        add(R.string.tag_battery_plugged, BatteryUtils.getPlugged(RuntimeState.batteryPlugged))
+        add(R.string.tag_battery_info, RuntimeState.batteryInfo)
         add(
             R.string.tag_battery_info_simple,
-            "%.0f%%".format(TaskUtils.batteryPct) +
-                with(BatteryUtils.getPlugged(TaskUtils.batteryPlugged)) {
+            "%.0f%%".format(RuntimeState.batteryPct) +
+                with(BatteryUtils.getPlugged(RuntimeState.batteryPlugged)) {
                     if (this == getString(R.string.battery_unknown)) "" else " - $this"
                 }
         )
@@ -205,17 +205,17 @@ data class MsgInfo(
                 getString(R.string.tag_call_type),
                 CALL_TYPE_MAP[callType.toString()] ?: getString(R.string.unknown_call), encoderName
             )
-            .replaceTag(getString(R.string.tag_ipv4), TaskUtils.ipv4, encoderName)
-            .replaceTag(getString(R.string.tag_ipv6), TaskUtils.ipv6, encoderName)
-            .replaceTag(getString(R.string.tag_ip_list), TaskUtils.ipList, encoderName)
-            .replaceTag(getString(R.string.tag_battery_pct), "%.0f%%".format(TaskUtils.batteryPct), encoderName)
-            .replaceTag(getString(R.string.tag_battery_status), BatteryUtils.getStatus(TaskUtils.batteryStatus), encoderName)
-            .replaceTag(getString(R.string.tag_battery_plugged), BatteryUtils.getPlugged(TaskUtils.batteryPlugged), encoderName)
-            .replaceTag(getString(R.string.tag_battery_info), TaskUtils.batteryInfo, encoderName)
+            .replaceTag(getString(R.string.tag_ipv4), RuntimeState.ipv4, encoderName)
+            .replaceTag(getString(R.string.tag_ipv6), RuntimeState.ipv6, encoderName)
+            .replaceTag(getString(R.string.tag_ip_list), RuntimeState.ipList, encoderName)
+            .replaceTag(getString(R.string.tag_battery_pct), "%.0f%%".format(RuntimeState.batteryPct), encoderName)
+            .replaceTag(getString(R.string.tag_battery_status), BatteryUtils.getStatus(RuntimeState.batteryStatus), encoderName)
+            .replaceTag(getString(R.string.tag_battery_plugged), BatteryUtils.getPlugged(RuntimeState.batteryPlugged), encoderName)
+            .replaceTag(getString(R.string.tag_battery_info), RuntimeState.batteryInfo, encoderName)
             .replaceTag(
                 getString(R.string.tag_battery_info_simple),
-                "%.0f%%".format(TaskUtils.batteryPct)
-                        + with(BatteryUtils.getPlugged(TaskUtils.batteryPlugged)) {
+                "%.0f%%".format(RuntimeState.batteryPct)
+                        + with(BatteryUtils.getPlugged(RuntimeState.batteryPlugged)) {
                     if (this == getString(R.string.battery_unknown)) "" else " - $this"
                 },
                 encoderName

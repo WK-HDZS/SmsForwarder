@@ -8,13 +8,11 @@
 
 --------
 
-SmsForwarder - Not only forwarding text messages, but also a must-have for backup devices!
+SmsForwarder - a trimmed fork focused on local forwarding.
 
-listens to SMS, incoming calls, and App notifications on Android mobile devices, and forward according to user defined rules to another App/device, including DingTalk, WeCom and WeCom Group Bot, Feishu App and Feishu Group Bot, E-mail, Bark, Webhook, Telegram Bot, ServerChan, PushPlus, SMS, etc.
+It forwards Android SMS, calls and app notifications by rule to only SMS or ServerChan, and keeps template rendering, rules/senders/logs, local backup/restore, help and about.
 
-Including active control of the server and client, allowing you to easily and remotely send text messages, check text messages, check calls, check the phone book, check the battery, etc. (New in v3.0+)
-
-Automated Tasks & Quick Commands, effortlessly automate your life, doubling your efficiency, leaving more time to cherish family bonds! (New in v3.3+)
+Removed: remote-control server/client, Frpc intranet tunneling, automated tasks/shortcuts, app-list package copying and the previously removed enhancements. Upstream feature notes below are historical only.
 
 > Notice: Starting from `2022-06-06`, the original `Java edition` code has been archived to the `v2.x` branch and will no longer be updated!
 
@@ -92,10 +90,6 @@ See more screenshots：https://github.com/pppscn/SmsForwarder/wiki
 + https://github.com/xuexiangjys/XUI （UI Framework）
 + https://github.com/xuexiangjys/XUpdate (online update)
 + https://github.com/getActivity/XXPermissions (permission requiring)
-+ https://github.com/mainfunx/frpc_android (reverse proxy)
-+ https://github.com/gyf-dev/Cactus (Keep Alive)
-+ https://github.com/yanzhenjie/AndServer (HttpServer)
-+ https://github.com/jenly1314/Location (Location)
 + https://gitee.com/xuankaicat/kmnkt (socket)
 + [<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg" alt="GitHub license" style="width：159px; height: 32px" width="159" height="32" />](https://jb.gg/OpenSourceSupport)  (License Certificate for JetBrains All Products Pack)
 
