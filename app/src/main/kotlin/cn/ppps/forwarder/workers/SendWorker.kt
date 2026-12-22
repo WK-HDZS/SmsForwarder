@@ -15,6 +15,7 @@ import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SendUtils
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.Worker
+import cn.ppps.forwarder.utils.PhoneUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -34,6 +35,15 @@ class SendWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 }
 
                 val msgInfo = Gson().fromJson(msgInfoJson, MsgInfo::class.java)
+                if (msgInfo.simSlot < 0 && msgInfo.subId > 0) {
+                    if (App.SimInfoList.isEmpty()) {
+                        App.SimInfoList = PhoneUtils.getSimMultiInfo()
+                    }
+                    val resolved = App.SimInfoList.values.firstOrNull {
+                        it.mSubscriptionId == msgInfo.subId
+                    }?.mSimSlotIndex
+                    if (resolved != null) msgInfo.simSlot = resolved
+                }
                 //【注意】卡槽id：-1=获取失败、0=卡槽1、1=卡槽2，但是 Rule 表里存的是 SIM1/SIM2
                 val simSlot = "SIM" + (msgInfo.simSlot + 1)
 

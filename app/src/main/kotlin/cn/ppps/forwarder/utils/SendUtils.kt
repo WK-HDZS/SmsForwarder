@@ -2,6 +2,7 @@ package cn.ppps.forwarder.utils
 
 import android.annotation.SuppressLint
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import cn.ppps.forwarder.R
@@ -62,7 +63,7 @@ object SendUtils {
             workDataOf(
                 Worker.SEND_MSG_INFO to Gson().toJson(msgInfo)
             )
-        ).build()
+        ).setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build()
         WorkManager.getInstance(XUtil.getContext()).enqueue(request)
     }
 
@@ -221,7 +222,7 @@ object SendUtils {
                     Worker.SENDER_INDEX to senderIndex + 1,
                     Worker.MSG_ID to msgId,
                 )
-            ).build()
+            ).setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build()
             WorkManager.getInstance(XUtil.getContext()).enqueue(request)
         }
     }
@@ -244,7 +245,7 @@ object SendUtils {
             workDataOf(
                 Worker.UPDATE_LOGS to Gson().toJson(sendResponse)
             )
-        ).build()
+            ).setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build()
         WorkManager.getInstance(XUtil.getContext()).enqueue(request)
     }
 

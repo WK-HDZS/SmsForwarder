@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.google.gson.Gson
@@ -28,6 +29,10 @@ class SmsReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         try {
+            // A BroadcastReceiver instance can be reused. Never append a new
+            // PDU to data left over from a previous broadcast.
+            from = ""
+            msg = ""
             //过滤广播
             if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION
                 && intent.action != Telephony.Sms.Intents.SMS_DELIVER_ACTION
@@ -74,19 +79,11 @@ class SmsReceiver : BroadcastReceiver() {
                 simSlot = if (subscription == SettingUtils.subidSim1) 0 else 1
             } else {
                 //获取卡槽信息
-                if (App.SimInfoList.isEmpty()) {
-                    App.SimInfoList = PhoneUtils.getSimMultiInfo()
-                }
-                Log.d(TAG, "SimInfoList = " + App.SimInfoList.toString())
-
-                if (App.SimInfoList.isNotEmpty()) {
-                    for (simInfo in App.SimInfoList.values) {
-                        if (simInfo.mSubscriptionId == subscription) {
-                            simSlot = simInfo.mSimSlotIndex
-                            break
-                        }
-                    }
-                }
+                // Do not query SubscriptionManager on the broadcast thread.
+                // SendWorker resolves an unknown slot on Dispatchers.IO.
+                simSlot = App.SimInfoList.values.firstOrNull {
+                    it.mSubscriptionId == subscription
+                }?.mSimSlotIndex ?: -1
             }
 
             //获取卡槽信息
@@ -103,7 +100,7 @@ class SmsReceiver : BroadcastReceiver() {
                 workDataOf(
                     Worker.SEND_MSG_INFO to Gson().toJson(msgInfo)
                 )
-            ).build()
+            ).setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build()
             WorkManager.getInstance(context).enqueue(request)
 
         } catch (e: Exception) {
