@@ -38,20 +38,8 @@ class SharedPreference<T>(private val name: String, private val default: T) : Re
 
         //导入全部数据
         fun importPreference(data: String) {
-            val map = deSerialization<Map<String, Any>>(data)
-            val editor = preference.edit()
-            for ((key, value) in map) {
-                when (value) {
-                    is Long -> editor.putLong(key, value)
-                    is Int -> editor.putInt(key, value)
-                    is String -> editor.putString(key, value)
-                    is Boolean -> editor.putBoolean(key, value)
-                    is Float -> editor.putFloat(key, value)
-                    else -> editor.putString(key, serialize(value))
-                }
-            }
-            editor.apply()
-            SettingUtils.purgeRemovedSettings()
+            val values = SettingUtils.parseBackupSettings(data)
+            check(SettingUtils.replaceBackupSettings(values)) { "unable to commit backup settings" }
         }
 
         /**

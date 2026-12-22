@@ -2,6 +2,7 @@ package cn.ppps.forwarder.utils
 
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.core.Core
+import cn.ppps.forwarder.App
 import cn.ppps.forwarder.entity.CloneInfo
 import com.xuexiang.xutil.resource.ResUtils.getString
 
@@ -38,7 +39,7 @@ object BackupUtils {
         val cloneInfo = CloneInfo()
         cloneInfo.versionCode = AppUtils.getAppVersionCode()
         cloneInfo.versionName = AppUtils.getAppVersionName()
-        cloneInfo.settings = SharedPreference.exportPreference()
+        cloneInfo.settings = SettingUtils.exportBackupSettings()
         cloneInfo.senderList = Core.sender.getAllNonCache().filter { isSupportedSenderType(it.type) }
         cloneInfo.ruleList = Core.rule.getAllNonCache()
         return cloneInfo
@@ -50,38 +51,46 @@ object BackupUtils {
      */
     fun restoreSettings(cloneInfo: CloneInfo): Boolean {
         compareVersion(cloneInfo)
+        // Parse and validate before clearing either preferences or database.
+        val importedSettings = SettingUtils.parseBackupSettings(cloneInfo.settings)
         val senders = cloneInfo.senderList.orEmpty().filter { isSupportedSenderType(it.type) }
         val rules = cloneInfo.ruleList.orEmpty()
+        validateRelations(senders, rules)
+        val oldSettings = SharedPreference.preference.all.toMap()
 
         try {
-            val extraDeviceMark = SettingUtils.extraDeviceMark
-            val subidSim1 = SettingUtils.subidSim1
-            val extraSim1 = SettingUtils.extraSim1
-            val subidSim2 = SettingUtils.subidSim2
-            val extraSim2 = SettingUtils.extraSim2
-
-            SharedPreference.clearPreference()
-            SharedPreference.importPreference(cloneInfo.settings)
-            SettingUtils.extraDeviceMark = extraDeviceMark
-            SettingUtils.subidSim1 = subidSim1
-            SettingUtils.extraSim1 = extraSim1
-            SettingUtils.subidSim2 = subidSim2
-            SettingUtils.extraSim2 = extraSim2
-
-            Core.logs.deleteAll()
-            Core.msg.deleteAll()
-            Core.sender.deleteAll()
-            Core.rule.deleteAll()
-
-            for (sender in senders) Core.sender.insert(sender)
-            for (rule in rules) {
-                if (rule.title.isNullOrEmpty()) rule.title = ""
-                Core.rule.insert(rule)
+            check(SettingUtils.replaceBackupSettings(importedSettings)) { "unable to commit backup settings" }
+            (Core.app as App).database.runInTransaction {
+                // Do not use clearAllTables(): Task/Frpc are frozen legacy tables.
+                Core.logs.deleteAll()
+                Core.msg.deleteAll()
+                Core.rule.deleteAll()
+                Core.sender.deleteAll()
+                for (sender in senders) Core.sender.insert(sender)
+                for (rule in rules) {
+                    if (rule.title.isNullOrEmpty()) rule.title = ""
+                    Core.rule.insert(rule)
+                }
             }
             return true
         } catch (e: Exception) {
+            // Preferences are not part of the Room transaction; restore the
+            // previous portable snapshot if the database transaction fails.
+            runCatching { SettingUtils.replaceRawSettings(oldSettings) }
             Log.e("BackupUtils", "restoreSettings failed: ${e.message}")
             throw IllegalArgumentException(e.message)
+        }
+    }
+
+    private fun validateRelations(senders: List<cn.ppps.forwarder.database.entity.Sender>, rules: List<cn.ppps.forwarder.database.entity.Rule>) {
+        val ids = senders.map { it.id }
+        require(ids.all { it > 0L } && ids.size == ids.toSet().size) { "backup contains invalid sender IDs" }
+        val senderIds = ids.toSet()
+        rules.forEach { rule ->
+            require(rule.senderId in senderIds) { "rule references a missing sender" }
+            require(rule.senderList.isNotEmpty()) { "rule has no senders" }
+            require(rule.senderList.all { it.id in senderIds && isSupportedSenderType(it.type) }) { "rule references an unsupported sender" }
+            require(rule.senderList.map { it.id }.toSet().size == rule.senderList.size) { "rule contains duplicate senders" }
         }
     }
 }

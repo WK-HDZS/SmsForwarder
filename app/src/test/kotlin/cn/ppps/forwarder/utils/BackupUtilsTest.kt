@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.Assert.assertThrows
 
 class BackupUtilsTest {
 
@@ -36,5 +37,34 @@ class BackupUtilsTest {
         assertFalse(names.contains("taskList"))
         assertTrue(names.contains("ruleList"))
         assertTrue(names.contains("senderList"))
+    }
+
+    @Test
+    fun settingsCodecExportsOnlyPortableTypedValues() {
+        val encoded = BackupSettingsCodec.encode(mapOf(
+            SP_ENABLE_SMS to true,
+            SP_REQUEST_TIMEOUT to 10,
+            SP_SMS_TEMPLATE to "标题\n正文",
+            "server_sign_key" to "must-not-export",
+        ))
+
+        val decoded = BackupSettingsCodec.decode(encoded)
+        assertEquals(true, decoded[SP_ENABLE_SMS])
+        assertEquals(10, decoded[SP_REQUEST_TIMEOUT])
+        assertEquals("标题\n正文", decoded[SP_SMS_TEMPLATE])
+        assertFalse(decoded.containsKey("server_sign_key"))
+    }
+
+    @Test
+    fun settingsCodecRejectsWrongTypeAndOutOfRangeWithoutPartialParsing() {
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSettingsCodec.decode("{\"schema\":1,\"values\":{\"request_timeout\":0}}")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSettingsCodec.decode("{\"schema\":1,\"values\":{\"enable_sms\":\"yes\"}}")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSettingsCodec.decode("")
+        }
     }
 }

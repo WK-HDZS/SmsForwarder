@@ -31,10 +31,31 @@ class SenderRepository(private val senderDao: SenderDao) {
 
     fun getOne(id: Long) = senderDao.getOne(id)
 
-    fun getByIds(ids: List<Long>, instr: String): List<Sender> {
+    fun getByIds(ids: List<Long>, _instr: String): List<Sender> {
         val senders = senderDao.getByIds(ids)
-        // 将结果按照 instr() 的顺序进行排序
-        return senders.sortedBy { instr.indexOf(it.id.toString()) }
+        // 按完整 ID 的顺序排序；字符串 indexOf 会把 1 匹配到 11 的前缀，
+        // 从而在规则中引用多个通道时改变发送顺序。
+        return orderByIds(senders, ids)
+    }
+
+    internal companion object {
+        /**
+         * Orders the DAO result by the exact ID sequence supplied by the rule.
+         * Unknown/duplicate IDs do not manufacture rows: Room returns each
+         * matching Sender at most once, and the first occurrence wins ordering.
+         */
+        fun orderByIds(senders: List<Sender>, ids: List<Long>): List<Sender> {
+            val order = orderIds(ids)
+            return senders.sortedBy { order[it.id] ?: Int.MAX_VALUE }
+        }
+
+        fun orderIds(ids: List<Long>): Map<Long, Int> {
+            val order = HashMap<Long, Int>()
+            ids.forEachIndexed { index, id ->
+                if (!order.containsKey(id)) order[id] = index
+            }
+            return order
+        }
     }
 
     fun getAllNonCache(): List<Sender> {

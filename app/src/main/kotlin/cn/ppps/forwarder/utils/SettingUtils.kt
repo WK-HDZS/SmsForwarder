@@ -169,6 +169,60 @@ class SettingUtils private constructor() {
             REMOVED_ENHANCEMENT_KEYS.forEach { editor.remove(it) }
             editor.apply()
         }
+
+        internal fun exportBackupSettings(): String {
+            val values = BackupSettingsCodec.allowedTypes.keys.mapNotNull { key ->
+                SharedPreference.preference.all[key]?.let { key to it }
+            }.toMap()
+            return BackupSettingsCodec.encode(values)
+        }
+
+        internal fun parseBackupSettings(data: String): Map<String, Any> =
+            BackupSettingsCodec.decode(data)
+
+        /** Replace portable settings while preserving device identity and consent. */
+        internal fun replaceBackupSettings(values: Map<String, Any>): Boolean {
+            val current = SharedPreference.preference.all
+            val editor = SharedPreference.preference.edit().clear()
+            putIfPresent(editor, current, SP_EXTRA_DEVICE_MARK)
+            putIfPresent(editor, current, SP_SUBID_SIM1)
+            putIfPresent(editor, current, SP_SUBID_SIM2)
+            putIfPresent(editor, current, SP_EXTRA_SIM1)
+            putIfPresent(editor, current, SP_EXTRA_SIM2)
+            putIfPresent(editor, current, IS_AGREE_PRIVACY_KEY)
+            putIfPresent(editor, current, SP_DEBUG_MODE)
+            for ((key, value) in values) {
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is String -> editor.putString(key, value)
+                }
+            }
+            return editor.commit()
+        }
+
+        internal fun replaceRawSettings(values: Map<String, *>): Boolean {
+            val editor = SharedPreference.preference.edit().clear()
+            for ((key, value) in values) {
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is String -> editor.putString(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            return editor.commit()
+        }
+
+        private fun putIfPresent(editor: android.content.SharedPreferences.Editor, values: Map<String, *>, key: String) {
+            when (val value = values[key]) {
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is String -> editor.putString(key, value)
+            }
+        }
     }
 
     init {
