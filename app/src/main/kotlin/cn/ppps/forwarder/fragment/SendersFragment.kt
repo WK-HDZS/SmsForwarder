@@ -28,6 +28,8 @@ import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.TYPE_SERVERCHAN
 import cn.ppps.forwarder.utils.TYPE_SMS
 import cn.ppps.forwarder.utils.XToastUtils
+import cn.ppps.forwarder.utils.motion.AnimeMotion
+import cn.ppps.forwarder.utils.motion.AnimeSpring
 import com.scwang.smartrefresh.layout.api.RefreshLayout
 import com.xuexiang.xaop.annotation.SingleClick
 import com.xuexiang.xpage.annotation.Page
@@ -108,6 +110,22 @@ class SendersFragment : BaseFragment<FragmentSendersBinding?>(),
                 dialog.setCanceledOnTouchOutside(true)
                 dialog.show()
                 WidgetUtils.transparentBottomSheetDialogBackground(dialog)
+                AnimeMotion.attachSpringPress(bottomSheetCloseButton, 0.94f)
+                recyclerView.post {
+                    val items = mutableListOf<View>()
+                    for (i in 0 until recyclerView.childCount) {
+                        val child = recyclerView.getChildAt(i)
+                        AnimeMotion.attachSpringPress(child, 0.92f)
+                        items.add(child)
+                    }
+                    AnimeMotion.staggerEnter(
+                        views = items,
+                        fromYDp = 22f,
+                        fromScale = 0.92f,
+                        stepMs = 45L,
+                        spring = AnimeSpring.SNAPPY
+                    )
+                }
             }
         })
         return titleBar
@@ -132,6 +150,7 @@ class SendersFragment : BaseFragment<FragmentSendersBinding?>(),
             //XToastUtils.toast("点击了$title--$position")
             //currentStatus = statusValueArray[position]
             currentStatus = 1 - position //注意：这里刚好相反，可以取巧
+            adapter.resetEnterAnimation()
             viewModel.setStatus(currentStatus)
             adapter.refresh()
             binding!!.recyclerView.scrollToPosition(0)
@@ -143,6 +162,7 @@ class SendersFragment : BaseFragment<FragmentSendersBinding?>(),
 
         //下拉刷新
         binding!!.refreshLayout.setOnRefreshListener { refreshLayout: RefreshLayout ->
+            adapter.resetEnterAnimation()
             refreshLayout.layout.postDelayed({
                 //adapter!!.refresh()
                 lifecycleScope.launch {

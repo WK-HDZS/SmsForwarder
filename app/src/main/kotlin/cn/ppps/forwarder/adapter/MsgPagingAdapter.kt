@@ -16,13 +16,21 @@ import cn.ppps.forwarder.adapter.MsgPagingAdapter.MyViewHolder
 import cn.ppps.forwarder.database.entity.LogsDetail
 import cn.ppps.forwarder.database.entity.MsgAndLogs
 import cn.ppps.forwarder.databinding.AdapterLogsCardViewListItemBinding
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 import com.xuexiang.xutil.data.DateUtils
 
 @Suppress("EmptyMethod")
 class MsgPagingAdapter(private val itemClickListener: OnItemClickListener) : PagingDataAdapter<MsgAndLogs, MyViewHolder>(diffCallback) {
 
+    private val staggerController = AnimeMotion.ListStaggerController()
+
+    fun resetEnterAnimation() {
+        staggerController.reset()
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MyViewHolder {
         val binding = AdapterLogsCardViewListItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        AnimeMotion.attachSpringPress(binding.cardView, 0.98f)
         return MyViewHolder(binding)
     }
 
@@ -54,7 +62,13 @@ class MsgPagingAdapter(private val itemClickListener: OnItemClickListener) : Pag
             holder.binding.cardView.setOnClickListener { view: View? ->
                 itemClickListener.onItemClicked(view, item)
             }
+            staggerController.onBind(holder.itemView, position)
         }
+    }
+
+    override fun onViewDetachedFromWindow(holder: MyViewHolder) {
+        staggerController.clear(holder.itemView)
+        super.onViewDetachedFromWindow(holder)
     }
 
     class MyViewHolder(val binding: AdapterLogsCardViewListItemBinding) : RecyclerView.ViewHolder(binding.root)

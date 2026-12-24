@@ -18,6 +18,7 @@ import cn.ppps.forwarder.utils.HistoryUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 import cn.ppps.forwarder.utils.sdkinit.XUpdateInit
 import com.xuexiang.xaop.annotation.SingleClick
 import com.xuexiang.xpage.annotation.Page
@@ -67,6 +68,19 @@ class AboutFragment : BaseFragment<FragmentAboutBinding?>(), SuperTextView.OnSup
             if (isChecked) {
                 XToastUtils.success(getString(R.string.join_preview_program_tips))
             }
+        }
+
+        AnimeMotion.attachSpringPress(binding!!.btnUpdate, 0.94f)
+        AnimeMotion.attachSpringPress(binding!!.btnCache, 0.94f)
+        AnimeMotion.attachSpringPress(binding!!.btnGithub, 0.94f)
+        AnimeMotion.attachSpringPress(binding!!.btnGitee, 0.94f)
+        binding!!.root.post {
+            val scroll = (0 until binding!!.root.childCount)
+                .map { binding!!.root.getChildAt(it) }
+                .firstOrNull { it is androidx.core.widget.NestedScrollView } as? ViewGroup
+            val content = scroll?.getChildAt(0) as? ViewGroup ?: return@post
+            val items = (0 until content.childCount).map { content.getChildAt(it) }
+            AnimeMotion.staggerEnter(items, fromYDp = 14f, fromScale = 0.98f, stepMs = 28L, maxTotalMs = 220L)
         }
     }
 

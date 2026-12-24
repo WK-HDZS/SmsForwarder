@@ -3,6 +3,7 @@ package cn.ppps.forwarder.utils
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.Animation
 import android.view.animation.ScaleAnimation
 import cn.ppps.forwarder.R
@@ -27,23 +28,27 @@ class PlaceholderHelper private constructor() {
             val placeHolderColor = Color.parseColor("#DDDDDD")
             when (viewId) {
                 R.id.tv_time -> {
-                    val summaryAnimation: Animation = ScaleAnimation(0.4f, 1f, 1f, 1f)
-                    summaryAnimation.duration = 600
+                    val summaryAnimation: Animation = ScaleAnimation(0.55f, 1f, 1f, 1f)
+                    summaryAnimation.duration = 720
+                    summaryAnimation.interpolator = AccelerateDecelerateInterpolator()
                     return getAnimationRectanglePlaceholder(view, summaryAnimation, placeHolderColor, 5)
                 }
                 R.id.tv_from, R.id.tv_name -> {
-                    val titleAnimation: Animation = ScaleAnimation(0.3f, 1f, 1f, 1f)
-                    titleAnimation.duration = 600
+                    val titleAnimation: Animation = ScaleAnimation(0.45f, 1f, 1f, 1f)
+                    titleAnimation.duration = 760
+                    titleAnimation.interpolator = AccelerateDecelerateInterpolator()
                     return getAnimationRectanglePlaceholder(view, titleAnimation, placeHolderColor, 5)
                 }
                 R.id.tv_duration, R.id.tv_phone_number, R.id.tv_content -> {
-                    val summaryAnimation2: Animation = ScaleAnimation(0.5f, 1f, 1f, 1f)
-                    summaryAnimation2.duration = 400
+                    val summaryAnimation2: Animation = ScaleAnimation(0.6f, 1f, 1f, 1f)
+                    summaryAnimation2.duration = 620
+                    summaryAnimation2.interpolator = AccelerateDecelerateInterpolator()
                     return getAnimationRectanglePlaceholder(view, summaryAnimation2, placeHolderColor, 5)
                 }
                 R.id.iv_image, R.id.iv_sim_image, R.id.sb_letter, R.id.iv_copy, R.id.iv_call, R.id.iv_reply -> {
-                    val imageAnimation: Animation = ScaleAnimation(0.5f, 1f, 0.5f, 1f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f)
-                    imageAnimation.duration = 800
+                    val imageAnimation: Animation = ScaleAnimation(0.7f, 1f, 0.7f, 1f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f)
+                    imageAnimation.duration = 900
+                    imageAnimation.interpolator = AccelerateDecelerateInterpolator()
                     return getAnimationOvalPlaceholder(view, imageAnimation, placeHolderColor)
                 }
                 else -> {}

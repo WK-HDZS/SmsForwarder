@@ -58,6 +58,7 @@ import cn.ppps.forwarder.utils.KEY_RULE_ID
 import cn.ppps.forwarder.utils.KEY_RULE_TYPE
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.PhoneUtils
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 import cn.ppps.forwarder.utils.SENDER_LOGIC_ALL
 import cn.ppps.forwarder.utils.SENDER_LOGIC_UNTIL_FAIL
 import cn.ppps.forwarder.utils.SENDER_LOGIC_UNTIL_SUCCESS
@@ -222,6 +223,9 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
         binding!!.btnTest.setOnClickListener(this)
         binding!!.btnDel.setOnClickListener(this)
         binding!!.btnSave.setOnClickListener(this)
+        AnimeMotion.attachSpringPress(binding!!.btnTest, 0.94f)
+        AnimeMotion.attachSpringPress(binding!!.btnDel, 0.94f)
+        AnimeMotion.attachSpringPress(binding!!.btnSave, 0.94f)
 
         binding!!.sbSmsTemplate.setOnCheckedChangeListener(this)
         binding!!.sbRegexReplace.setOnCheckedChangeListener(this)
@@ -286,18 +290,18 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
         when (buttonView?.id) {
             R.id.sb_sms_template -> {
                 if (isChecked) {
-                    binding!!.layoutSmsTemplate.visibility = View.VISIBLE
+                    AnimeMotion.animateReveal(binding!!.layoutSmsTemplate, true)
                 } else {
-                    binding!!.layoutSmsTemplate.visibility = View.GONE
+                    AnimeMotion.animateReveal(binding!!.layoutSmsTemplate, false)
                     binding!!.etSmsTemplate.setText("")
                 }
             }
 
             R.id.sb_regex_replace -> {
                 if (isChecked) {
-                    binding!!.layoutRegexReplace.visibility = View.VISIBLE
+                    AnimeMotion.animateReveal(binding!!.layoutRegexReplace, true)
                 } else {
-                    binding!!.layoutRegexReplace.visibility = View.GONE
+                    AnimeMotion.animateReveal(binding!!.layoutRegexReplace, false)
                     binding!!.etRegexReplace.setText("")
                 }
             }
@@ -550,9 +554,9 @@ class RulesEditFragment : BaseFragment<FragmentRulesEditBinding?>(), View.OnClic
 
     private fun checkSenderLogicShow() {
         if (senderListSelected.size > 1) {
-            binding!!.layoutSenderLogic.visibility = View.VISIBLE
+            AnimeMotion.animateReveal(binding!!.layoutSenderLogic, true)
         } else {
-            binding!!.layoutSenderLogic.visibility = View.GONE
+            AnimeMotion.animateReveal(binding!!.layoutSenderLogic, false)
             binding!!.rgSenderLogic.check(R.id.rb_sender_logic_all)
         }
     }

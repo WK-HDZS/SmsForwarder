@@ -16,6 +16,7 @@ import cn.ppps.forwarder.utils.BackupUtils
 import cn.ppps.forwarder.utils.CommonUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.XToastUtils
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 import com.google.gson.GsonBuilder
 import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
@@ -50,6 +51,13 @@ class CloneFragment : BaseFragment<FragmentCloneBinding?>(), View.OnClickListene
 
     override fun initViews() {
         binding!!.tvBackupPath.text = backupFilePath().absolutePath
+        AnimeMotion.attachSpringPress(binding!!.btnExport, 0.95f)
+        AnimeMotion.attachSpringPress(binding!!.btnImport, 0.95f)
+        val root = binding!!.root
+        root.post {
+            val children = (0 until root.childCount).map { root.getChildAt(it) }
+            AnimeMotion.staggerEnter(children, fromYDp = 16f, fromScale = 0.96f, stepMs = 40L)
+        }
     }
 
     override fun initListeners() {

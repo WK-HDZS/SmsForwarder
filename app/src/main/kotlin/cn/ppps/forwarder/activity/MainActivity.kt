@@ -34,6 +34,8 @@ import cn.ppps.forwarder.utils.ACTION_START
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
+import cn.ppps.forwarder.utils.motion.AnimeMotion
+import cn.ppps.forwarder.utils.motion.AnimeSpring
 import cn.ppps.forwarder.utils.sdkinit.XUpdateInit
 import cn.ppps.forwarder.widget.GuideTipsDialog.Companion.showTips
 import com.xuexiang.xui.utils.ResUtils
@@ -63,6 +65,8 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
     private lateinit var mMenuTitles: Array<String>
     private lateinit var mMenuIcons: Array<Drawable>
     private lateinit var mAdapter: DrawerAdapter
+    private var lastTabPosition: Int = 0
+    private var mDrawerList: RecyclerView? = null
 
     override fun viewBindingInflate(inflater: LayoutInflater?): ActivityMainBinding {
         return ActivityMainBinding.inflate(inflater!!)
@@ -122,6 +126,8 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
         switchPage(LogsFragment::class.java)
         mTabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
+                val direction = if (tab.position >= lastTabPosition) 1 else -1
+                lastTabPosition = tab.position
                 mAdapter.setSelected(tab.position)
                 when (tab.position) {
                     POS_LOG -> switchPage(LogsFragment::class.java)
@@ -129,6 +135,8 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
                     POS_SENDER -> switchPage(SendersFragment::class.java)
                     POS_SETTING -> switchPage(SettingsFragment::class.java)
                 }
+                binding?.fragmentContainer?.let { AnimeMotion.animatePageEnter(it, direction) }
+                AnimeMotion.animateTabSelection(tab.view)
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab) {}
@@ -191,6 +199,7 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
         )
         mAdapter.setListener(this)
         val list: RecyclerView = findViewById(R.id.list)
+        mDrawerList = list
         list.isNestedScrollingEnabled = false
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = mAdapter
@@ -199,12 +208,38 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
         mSlidingRootNav.layout.addDragStateListener(object : DragStateListener {
             override fun onDragStart() {
                 ViewUtils.setVisibility(mLLMenu, true)
+                if (!mSlidingRootNav.isMenuOpened) {
+                    val items = collectDrawerChildViews()
+                    if (items.isNotEmpty()) {
+                        AnimeMotion.staggerEnter(
+                            views = items,
+                            fromYDp = 0f,
+                            fromXDp = -18f,
+                            fromScale = 0.98f,
+                            stepMs = 28L,
+                            maxTotalMs = 200L,
+                            spring = AnimeSpring.SMOOTH
+                        )
+                    }
+                }
             }
 
             override fun onDragEnd(isMenuOpened: Boolean) {
                 ViewUtils.setVisibility(mLLMenu, isMenuOpened)
+                if (!isMenuOpened) {
+                    collectDrawerChildViews().forEach { AnimeMotion.resetViewState(it) }
+                }
             }
         })
+    }
+
+    private fun collectDrawerChildViews(): List<android.view.View> {
+        val list = mDrawerList ?: return emptyList()
+        val items = mutableListOf<android.view.View>()
+        for (i in 0 until list.childCount) {
+            items.add(list.getChildAt(i))
+        }
+        return items
     }
 
     override fun onItemSelected(position: Int) {

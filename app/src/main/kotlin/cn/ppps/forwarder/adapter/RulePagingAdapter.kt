@@ -15,12 +15,22 @@ import cn.ppps.forwarder.R
 import cn.ppps.forwarder.adapter.RulePagingAdapter.MyViewHolder
 import cn.ppps.forwarder.database.entity.Rule
 import cn.ppps.forwarder.databinding.AdapterRulesCardViewListItemBinding
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 
 @Suppress("EmptyMethod")
 class RulePagingAdapter(private val itemClickListener: OnItemClickListener) : PagingDataAdapter<Rule, MyViewHolder>(diffCallback) {
 
+    private val staggerController = AnimeMotion.ListStaggerController()
+
+    fun resetEnterAnimation() {
+        staggerController.reset()
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MyViewHolder {
         val binding = AdapterRulesCardViewListItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        AnimeMotion.attachSpringPress(binding.ivCopy, 0.88f)
+        AnimeMotion.attachSpringPress(binding.ivEdit, 0.88f)
+        AnimeMotion.attachSpringPress(binding.ivDelete, 0.88f)
         return MyViewHolder(binding)
     }
 
@@ -57,7 +67,13 @@ class RulePagingAdapter(private val itemClickListener: OnItemClickListener) : Pa
             holder.binding.ivDelete.setOnClickListener { view: View? ->
                 itemClickListener.onItemClicked(view, item)
             }
+            staggerController.onBind(holder.itemView, position)
         }
+    }
+
+    override fun onViewDetachedFromWindow(holder: MyViewHolder) {
+        staggerController.clear(holder.itemView)
+        super.onViewDetachedFromWindow(holder)
     }
 
     class MyViewHolder(val binding: AdapterRulesCardViewListItemBinding) : RecyclerView.ViewHolder(binding.root)

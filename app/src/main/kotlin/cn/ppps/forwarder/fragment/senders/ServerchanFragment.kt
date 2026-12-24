@@ -23,6 +23,7 @@ import cn.ppps.forwarder.utils.KEY_SENDER_TYPE
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 import cn.ppps.forwarder.utils.sender.ServerchanUtils
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.xuexiang.xaop.annotation.SingleClick
@@ -133,6 +134,9 @@ class ServerchanFragment : BaseFragment<FragmentSendersServerchanBinding?>(), Vi
         binding!!.btnTest.setOnClickListener(this)
         binding!!.btnDel.setOnClickListener(this)
         binding!!.btnSave.setOnClickListener(this)
+        AnimeMotion.attachSpringPress(binding!!.btnTest, 0.94f)
+        AnimeMotion.attachSpringPress(binding!!.btnDel, 0.94f)
+        AnimeMotion.attachSpringPress(binding!!.btnSave, 0.94f)
         LiveEventBus.get(KEY_SENDER_TEST, String::class.java).observe(this) { mCountDownHelper?.finish() }
     }
 

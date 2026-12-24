@@ -10,12 +10,22 @@ import androidx.recyclerview.widget.RecyclerView
 import cn.ppps.forwarder.adapter.SenderPagingAdapter.MyViewHolder
 import cn.ppps.forwarder.database.entity.Sender
 import cn.ppps.forwarder.databinding.AdapterSendersCardViewListItemBinding
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 
 @Suppress("EmptyMethod")
 class SenderPagingAdapter(private val itemClickListener: OnItemClickListener) : PagingDataAdapter<Sender, MyViewHolder>(diffCallback) {
 
+    private val staggerController = AnimeMotion.ListStaggerController()
+
+    fun resetEnterAnimation() {
+        staggerController.reset()
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MyViewHolder {
         val binding = AdapterSendersCardViewListItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        AnimeMotion.attachSpringPress(binding.ivCopy, 0.88f)
+        AnimeMotion.attachSpringPress(binding.ivEdit, 0.88f)
+        AnimeMotion.attachSpringPress(binding.ivDelete, 0.88f)
         return MyViewHolder(binding)
     }
 
@@ -35,7 +45,13 @@ class SenderPagingAdapter(private val itemClickListener: OnItemClickListener) : 
             holder.binding.ivDelete.setOnClickListener { view: View? ->
                 itemClickListener.onItemClicked(view, item)
             }
+            staggerController.onBind(holder.itemView, position)
         }
+    }
+
+    override fun onViewDetachedFromWindow(holder: MyViewHolder) {
+        staggerController.clear(holder.itemView)
+        super.onViewDetachedFromWindow(holder)
     }
 
     class MyViewHolder(val binding: AdapterSendersCardViewListItemBinding) : RecyclerView.ViewHolder(binding.root)

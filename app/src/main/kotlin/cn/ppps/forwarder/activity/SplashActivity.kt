@@ -47,6 +47,7 @@ class SplashActivity : BaseSplashActivity(), CancelAdapt {
 
     private fun whereToJump() {
         ActivityUtils.startActivity(MainActivity::class.java)
+        overridePendingTransition(R.anim.anime_fade_scale_in, R.anim.anime_fade_out)
         finish()
     }
 

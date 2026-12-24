@@ -86,6 +86,7 @@ class RulesFragment : BaseFragment<FragmentRulesBinding?>(), RulePagingAdapter.O
                 2 -> "app"
                 else -> "sms"
             }
+            adapter.resetEnterAnimation()
             viewModel.setType(currentType)
             adapter.refresh()
             binding!!.recyclerView.scrollToPosition(0)
@@ -97,6 +98,7 @@ class RulesFragment : BaseFragment<FragmentRulesBinding?>(), RulePagingAdapter.O
 
         //下拉刷新
         binding!!.refreshLayout.setOnRefreshListener { refreshLayout: RefreshLayout ->
+            adapter.resetEnterAnimation()
             refreshLayout.layout.postDelayed({
                 //adapter!!.refresh()
                 lifecycleScope.launch {

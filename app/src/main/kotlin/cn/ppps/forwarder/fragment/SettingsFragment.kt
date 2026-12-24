@@ -41,6 +41,7 @@ import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.PhoneUtils
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
+import cn.ppps.forwarder.utils.motion.AnimeMotion
 import cn.ppps.forwarder.widget.GuideTipsDialog
 import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
@@ -629,7 +630,7 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         layoutSmsTemplate.visibility = if (isOn) View.VISIBLE else View.GONE
         val etSmsTemplate: EditText = binding!!.etSmsTemplate
         sbSmsTemplate.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            layoutSmsTemplate.visibility = if (isChecked) View.VISIBLE else View.GONE
+            AnimeMotion.animateReveal(layoutSmsTemplate, isChecked)
             SettingUtils.enableSmsTemplate = isChecked
             if (!isChecked) {
                 etSmsTemplate.setText(

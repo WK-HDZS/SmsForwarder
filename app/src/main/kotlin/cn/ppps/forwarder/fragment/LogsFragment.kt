@@ -139,6 +139,7 @@ class LogsFragment : BaseFragment<FragmentLogsBinding?>(), MsgPagingAdapter.OnIt
 
         //下拉刷新
         binding!!.refreshLayout.setOnRefreshListener { refreshLayout: RefreshLayout ->
+            adapter.resetEnterAnimation()
             //adapter.refresh()
             lifecycleScope.launch {
                 viewModel.setType(currentType).setFilter(currentFilter).allMsg.collectLatest { adapter.submitData(it) }
@@ -210,6 +211,7 @@ class LogsFragment : BaseFragment<FragmentLogsBinding?>(), MsgPagingAdapter.OnIt
     override fun onItemRemove(view: View?, id: Int) {}
 
     private fun reloadData() {
+        adapter.resetEnterAnimation()
         viewModel.setType(currentType).setFilter(currentFilter)
         adapter.refresh()
         binding!!.recyclerView.scrollToPosition(0)

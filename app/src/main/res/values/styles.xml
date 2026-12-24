@@ -2,8 +2,15 @@
 
     <!-- 拓展主题 theme. -->
     <style name="XUITheme" parent="XUIBaseTheme" tools:ignore="PrivateResource">
-        <!--设置默认窗口的动画样式-->
-        <item name="android:windowAnimationStyle">@style/WindowAnimStyle</item>
+        <!--设置默认窗口的动画样式（Anime.js v4 outExpo 曲线风格）-->
+        <item name="android:windowAnimationStyle">@style/AnimeWindowAnimStyle</item>
+    </style>
+
+    <style name="AnimeWindowAnimStyle" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/anime_slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/anime_slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/anime_slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/anime_slide_out_right</item>
     </style>
 
     <!-- Base application theme. -->
